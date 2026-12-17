@@ -5,7 +5,7 @@ function Footer() {
   const scrollToTop = () => {
     window.scrollTo({
       top: 0,
-      behavior: "smooth"
+      behavior: "smooth",
     });
   };
 
@@ -24,7 +24,8 @@ function Footer() {
               </h2>
             </Link>
             <p className="text-purple-200/60 font-medium max-w-xs leading-relaxed">
-              The ultimate trivia experience. Create, share, and play quizzes with friends in real-time.
+              The ultimate trivia experience. Create, share, and play quizzes
+              with friends in real-time.
             </p>
           </div>
 
@@ -34,24 +35,24 @@ function Footer() {
               Explore
             </h3>
             <div className="flex flex-col gap-4 font-medium">
-              <Link 
-                to="/" 
+              <Link
+                to="/"
                 onClick={scrollToTop}
                 className="text-white/60 hover:text-white hover:translate-x-2 transition-all duration-300 flex items-center gap-2"
               >
                 <span className="w-1.5 h-1.5 rounded-full bg-pink-500 opacity-0 group-hover:opacity-100 transition-opacity" />
                 Home
               </Link>
-              <Link 
-                to="/create" 
+              <Link
+                to="/create"
                 onClick={scrollToTop}
                 className="text-white/60 hover:text-white hover:translate-x-2 transition-all duration-300 flex items-center gap-2"
               >
                 <span className="w-1.5 h-1.5 rounded-full bg-pink-500 opacity-0 group-hover:opacity-100 transition-opacity" />
                 Create Quiz
               </Link>
-              <Link 
-                to="/join" 
+              <Link
+                to="/join"
                 onClick={scrollToTop}
                 className="text-white/60 hover:text-white hover:translate-x-2 transition-all duration-300 flex items-center gap-2"
               >
@@ -67,20 +68,20 @@ function Footer() {
               Socials
             </h3>
             <div className="flex gap-4">
-              <a 
-                href="#" 
+              <a
+                href="#"
                 className="w-12 h-12 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-white/60 hover:text-white hover:bg-white/10 hover:border-pink-500/50 hover:scale-110 hover:shadow-lg hover:shadow-pink-500/20 transition-all duration-300"
               >
                 <FaTwitter className="text-xl" />
               </a>
-              <a 
-                href="#" 
+              <a
+                href="#"
                 className="w-12 h-12 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-white/60 hover:text-white hover:bg-white/10 hover:border-purple-500/50 hover:scale-110 hover:shadow-lg hover:shadow-purple-500/20 transition-all duration-300"
               >
                 <FaGithub className="text-xl" />
               </a>
-              <a 
-                href="#" 
+              <a
+                href="#"
                 className="w-12 h-12 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-white/60 hover:text-white hover:bg-white/10 hover:border-indigo-500/50 hover:scale-110 hover:shadow-lg hover:shadow-indigo-500/20 transition-all duration-300"
               >
                 <FaDiscord className="text-xl" />
@@ -95,7 +96,7 @@ function Footer() {
           <div className="flex items-center gap-1">
             <span>Made with</span>
             <FaHeart className="text-pink-500 animate-pulse" />
-            <span>by Slimeball</span>
+            <span>by Slimeballl</span>
           </div>
         </div>
       </div>
