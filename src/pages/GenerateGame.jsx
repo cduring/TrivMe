@@ -1,69 +1,36 @@
 import { useState, useContext, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
-import { useGenerateGame, useCreateGame } from "../hooks/useGame";
-import { useCreateQuestions } from "../hooks/useQuestions";
+import { useLocation, useNavigate } from "react-router-dom";
+import { useWriteShow } from "../hooks/useWriteShow";
 import { useStartGame } from "../hooks/useStartGame";
-import { useAuth } from "../contexts/AuthContext";
 import Modal, { ModalContext } from "../components/Modal";
 import { HiSparkles } from "react-icons/hi2";
 import { formatDesc } from "../utils/stringHelpers";
 
 function GenerateGame() {
+  const { state } = useLocation(); // Home hands over a show it has just written
   const [prompt, setPrompt] = useState("");
-  const { generateGame, isLoading: isGenerating } = useGenerateGame();
-  const { createGame, isCreating } = useCreateGame();
-  const { createQuestions, isCreatingQuestions } = useCreateQuestions();
+  const { writeShow, isWriting: isLoading } = useWriteShow();
   const { startGame, isStartingGame } = useStartGame();
-  const { user } = useAuth();
-  const [generatedGame, setGeneratedGame] = useState(null);
-  const [showPreview, setShowPreview] = useState(false);
+  const [generatedGame, setGeneratedGame] = useState(state?.show ?? null);
+  const [showPreview, setShowPreview] = useState(!!state?.show);
   const [isPrivate, setIsPrivate] = useState(false);
   const [numQuestions, setNumQuestions] = useState(10);
-
-  useEffect(function () {
-    setShowPreview(false);
-  }, [prompt])
 
   const handleGenerate = (e) => {
     e.preventDefault();
     if (!prompt) return;
 
-    const finalPrompt = `${prompt} with ${numQuestions || 5} questions`;
-
-    generateGame(finalPrompt, {
-      onSuccess: (data) => {
-        const newGame = {
-          title: data.title,
-          description: data.description,
-          category: data.category,
-          ownerId: user?.id,
-          gameType: "Trivia",
-          isPrivate
-        };
-        
-        createGame(newGame, {
-          onSuccess: (savedGame) => {
-            // Prepare questions with gameId and ownerId
-            const questions = data.questions.map(q => ({
-              ...q,
-              gameId: savedGame.id,
-              user_id: user?.id,
-              points: 20, 
-            }));
-
-            createQuestions(questions, {
-              onSuccess: () => {
-                setGeneratedGame({ ...savedGame, questions: questions });
-                setShowPreview(true);
-              }
-            });
-          },
-        });
-      },
-    });
+    setShowPreview(false);
+    writeShow(
+      { prompt, numQuestions, isPrivate },
+      {
+        onSuccess: (show) => {
+          setGeneratedGame(show);
+          setShowPreview(true);
+        },
+      }
+    );
   };
-
-  const isLoading = isGenerating || isCreating || isCreatingQuestions;
 
   return (
     <div className="flex flex-col items-center justify-center py-8 px-4">

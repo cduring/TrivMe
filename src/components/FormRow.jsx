@@ -1,11 +1,15 @@
-import React from "react";
-
 export default function FormRow({ label, error, children }) {
   return (
-    <div className="flex flex-col items-center gap-2 w-full px-8">
-      {label && <label className="font-semibold tracking-wide">{label}</label>}
-      {children}
-      {error && <span className="text-red-600">{error}</span>}
+    <div className="flex w-full flex-col gap-1.5">
+      <label className="flex flex-col gap-2 text-sm font-extrabold">
+        {label}
+        {children}
+      </label>
+      {error && (
+        <span role="alert" className="text-sm font-semibold text-buzzer-dark">
+          {error}
+        </span>
+      )}
     </div>
   );
 }

@@ -1,90 +1,63 @@
-import { NavLink, useLocation } from "react-router-dom";
-import {
-  HiMiniHome,
-  HiPuzzlePiece,
-  HiMiniArrowRightEndOnRectangle,
-  HiMiniArrowRightStartOnRectangle,
-  HiMiniLightBulb,
-} from "react-icons/hi2";
+import { Link, NavLink, useLocation } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
+import { useSignOut } from "../hooks/useAuth";
+import Button from "./Button";
+import Logo from "./Logo";
+
+const linkBase = "px-3 py-3 text-base no-underline md:px-4";
+const linkIdle = "font-semibold text-cue hover:text-spotlight-soft";
+const linkActive =
+  "font-extrabold text-spotlight shadow-[inset_0_-3px_0_var(--color-spotlight)]";
 
 function NavBar() {
   const { isAuthenticated } = useAuth();
-  const location = useLocation();
-  const showNavBar = !location.pathname.includes("game");
-
-  if (!showNavBar)
-    return (
-      <div className="py-6 animate-pulse hover:animate-none transition-all duration-300">
-        <h1 className="text-5xl md:text-6xl font-black italic tracking-tighter text-transparent bg-clip-text bg-gradient-to-r from-pink-500 via-purple-500 to-indigo-500 drop-shadow-sm transform skew-x-[-10deg]">
-          Triv Me!
-        </h1>
-      </div>
-    );
+  const { signOut, isSigningOut } = useSignOut();
+  const { pathname } = useLocation();
+  const isEditingShow = pathname.startsWith("/create/");
+  const accountLink =
+    "cursor-pointer px-2 py-3 text-sm font-semibold text-muted hover:text-cue";
 
   return (
-    <header
-      className="my-6 flex w-4/5 md:w-1/2 items-center px-6 py-3 justify-between md:justify-around rounded-full bg-gradient-to-r from-purple-900 via-indigo-900 to-purple-900 shadow-xl shadow-purple-900/40 border border-white/10 text-sm md:text-lg font-bold uppercase backdrop-blur-md"
-    >
-      <NavLink
-        to="/create"
-        className={({ isActive }) =>
-          `transition-all duration-300 hover:scale-105 ${
-            isActive ? "text-pink-400 scale-110" : "text-purple-50 hover:text-purple-200"
-          }`
-        }
-      >
-        <span className="flex items-center gap-1">
-          <HiMiniLightBulb />
-          New
-        </span>
-      </NavLink>
-      <NavLink
-        to="/"
-        className={({ isActive }) =>
-          `transition-all duration-300 hover:scale-105 ${
-            isActive ? "text-pink-400 scale-110" : "text-purple-50 hover:text-purple-200"
-          }`
-        }
-      >
-        <span className="flex items-center gap-1">
-          <HiMiniHome />
-          Home
-        </span>
-      </NavLink>
-      <NavLink
-        to="/join"
-        className={({ isActive }) =>
-          `transition-all duration-300 hover:scale-105 ${
-            isActive ? "text-pink-400 scale-110" : "text-purple-50 hover:text-purple-200"
-          }`
-        }
-      >
-        <span className="flex items-center gap-1">
-          <HiPuzzlePiece />
-          Join
-        </span>
-      </NavLink>
-      <NavLink
-        to="/login"
-        className={({ isActive }) =>
-          `transition-all duration-300 hover:scale-105 ${
-            isActive ? "text-pink-400 scale-110" : "text-purple-50 hover:text-purple-200"
-          }`
-        }
-      >
+    <header className="mx-auto flex w-full max-w-stage flex-wrap items-center justify-between gap-x-4 gap-y-3 px-5 py-6 md:px-10">
+      <Logo badge="ON AIR" to="/" />
+      <nav aria-label="Main" className="flex flex-wrap items-center gap-x-1 gap-y-2 max-md:-ml-3 md:gap-x-2">
+        <NavLink
+          to="/create"
+          end
+          className={({ isActive }) =>
+            `${linkBase} ${isActive ? linkActive : linkIdle}`
+          }
+        >
+          Create
+        </NavLink>
+        <Link to="/#browse" className={`${linkBase} ${linkIdle}`}>
+          Browse
+        </Link>
+        <Link
+          to="/#my-shows"
+          aria-current={isEditingShow ? "page" : undefined}
+          className={`${linkBase} ${isEditingShow ? linkActive : linkIdle}`}
+        >
+          My shows
+        </Link>
+        <Button to="/join" className="text-base max-md:ml-3">
+          Join a game
+        </Button>
         {isAuthenticated ? (
-          <span className="flex items-center gap-1">
-            <HiMiniArrowRightStartOnRectangle />
-            Logout
-          </span>
+          <button
+            type="button"
+            disabled={isSigningOut}
+            onClick={() => signOut()}
+            className={accountLink}
+          >
+            Log out
+          </button>
         ) : (
-          <span className="flex items-center gap-1">
-            <HiMiniArrowRightEndOnRectangle />
-            Login
-          </span>
+          <Link to="/login" className={accountLink}>
+            Log in
+          </Link>
         )}
-      </NavLink>
+      </nav>
     </header>
   );
 }

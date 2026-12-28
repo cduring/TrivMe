@@ -4,12 +4,13 @@ import GenerateGame from "./GenerateGame";
 import Create from "./Create";
 import { HiSparkles, HiPencilSquare } from "react-icons/hi2";
 import Spinner from "./Spinner";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { ImConfused2 } from "react-icons/im";
 
 function CreateController() {
   const navigate = useNavigate();
-  const [mode, setMode] = useState("generate"); // "generate" or "create"
+  const { state } = useLocation();
+  const [mode, setMode] = useState(state?.mode ?? "generate"); // "generate" or "create"
   const { isLoading: isLoadingUser, isAuthenticated } = useAuth();
 
   if (isLoadingUser) return <Spinner />;

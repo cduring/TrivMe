@@ -54,10 +54,12 @@ function App() {
           },
           style: {
             fontSize: "16px",
+            fontWeight: 600,
             maxWidth: "500px",
-            padding: "16px 24px",
-            backgroundColor: "var(--color-violet-950/50)",
-            color: "var(--color-grey-700)",
+            padding: "14px 20px",
+            borderRadius: "var(--radius-tile)",
+            backgroundColor: "var(--color-cue)",
+            color: "var(--color-ink)",
           },
         }}
       />

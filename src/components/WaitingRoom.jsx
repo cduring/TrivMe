@@ -175,14 +175,14 @@ export default function WaitingRoom({ game, gameSession }) {
         {/* Modals */}
         <Modal.Window name="end-game">
           <ConfirmAction
-            message="Are you sure you want to end this session? This action cannot be undone."
+            title="Are you sure you want to end this session? This action cannot be undone."
             disabled={isDeleting}
             onAction={handleEndGame}
           />
         </Modal.Window>
         <Modal.Window name="leave-game">
           <ConfirmAction
-            message="Are you sure you want to leave this game?"
+            title="Are you sure you want to leave this game?"
             disabled={isDeletingPlayer}
             onAction={handleLeaveGame}
           />

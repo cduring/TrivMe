@@ -48,7 +48,7 @@ export default function GameItem({ game }) {
       </div>
       <Modal.Window name={`start-game-${gameId}`}>
         <ConfirmAction
-          message="Would like like to start a new TrivMe?"
+          title="Would like like to start a new TrivMe?"
           disabled={isStartingGame}
           onAction={() => startGame(gameId)}
         />

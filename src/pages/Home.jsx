@@ -1,105 +1,259 @@
-import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
-import { HiArrowLongRight, HiMagnifyingGlass } from "react-icons/hi2";
+import { useEffect, useMemo, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { HiMagnifyingGlass } from "react-icons/hi2";
+import toast from "react-hot-toast";
+import Button from "../components/Button";
+import CueCard from "../components/CueCard";
+import EmptyStage from "../components/EmptyStage";
 import Error from "../components/Error";
 import GameList from "../components/GameList";
+import { Select } from "../components/Input";
+import JoinPanel from "../components/JoinPanel";
+import Kicker from "../components/Kicker";
+import Marquee from "../components/Marquee";
+import QuestionCountInput from "../components/QuestionCountInput";
 import { useAuth } from "../contexts/AuthContext";
 import { useGetGames } from "../hooks/useGame";
+import { useWriteShow } from "../hooks/useWriteShow";
+import { CATEGORIES } from "../utils/constants";
 import Spinner from "./Spinner";
-
-import Filter from "../components/Filter";
 
 function Home() {
   const { games, isLoadingGames, error: gamesError } = useGetGames();
-  const {
-    user,
-    isAuthenticated,
-    isLoading: isLoadingUser,
-    error: userError,
-  } = useAuth();
+  const { user, isAuthenticated, isLoading: isLoadingUser } = useAuth();
+  const { hash, key } = useLocation();
   const [category, setCategory] = useState("Any");
-  
-  const categories = useMemo(() => {
-    return [
-        "Any",
-        "General Knowledge",
-        "Science & Nature",
-        "History",
-        "Geography",
-        "Entertainment",
-        "Sports",
-        "Art & Literature",
-        "Technology",
-        "Music",
-        "Movies",
-        "Television",
-        "Politics",
-        "Celebrities",
-        "Animals",
-        "Video Games"
-    ];
-  }, []);
-  
   const [searchQuery, setSearchQuery] = useState("");
 
-  const categorizedGames = useMemo(() => {
-    if (!games) return [];
-    if (category === "Any") return games;
-    return games.filter(game => game.category === category);
-  }, [games, category]);
+  const isLoading = isLoadingUser || isLoadingGames;
+  const isFiltering = category !== "Any" || searchQuery !== "";
 
-  const queriedGames = useMemo(() => categorizedGames.filter((game) => 
-    game.title.toLowerCase().includes(searchQuery.toLowerCase())
-  ), [categorizedGames, searchQuery]);
+  const matchingGames = useMemo(
+    () =>
+      (games ?? []).filter(
+        (game) =>
+          (category === "Any" || game.category === category) &&
+          game.title.toLowerCase().includes(searchQuery.toLowerCase()),
+      ),
+    [games, category, searchQuery],
+  );
+  const userGames = matchingGames.filter((game) => game.ownerId === user?.id);
+  const publicGames = matchingGames.filter(
+    (game) => !game.isPrivate && game.ownerId !== user?.id,
+  );
 
-  const userGames = useMemo(() => queriedGames?.filter((game) => game.ownerId === user?.id), [queriedGames, user]);
-  const publicGames = useMemo(() => queriedGames?.filter(
-    (game) => !game?.isPrivate && game?.ownerId !== user?.id
-  ), [queriedGames, user]);
+  // Browse and My shows in the nav are sections of this page
+  useEffect(
+    function () {
+      if (isLoading || !hash) return;
+      document.getElementById(hash.slice(1))?.scrollIntoView();
+    },
+    [isLoading, hash, key],
+  );
 
-  if (isLoadingUser || isLoadingGames) return <Spinner />;
+  if (isLoading) return <Spinner />;
   if (gamesError) return <Error />;
 
   return (
-    <>
-      <div className="w-full max-w-4xl mx-auto mb-8 flex flex-col md:flex-row gap-4 items-center px-4 relative z-20">
-        {/* Search Bar */}
-        <div className="flex-1 w-full relative group">
-          <input 
-            type="text" 
-            placeholder="Search for a TrivMe..." 
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-14 pr-6 py-4 bg-black/20 backdrop-blur-md border border-white/10 rounded-full text-white placeholder-purple-200/50 focus:outline-none focus:bg-black/40 focus:border-pink-500/50 focus:ring-4 focus:ring-pink-500/10 transition-all shadow-lg font-medium"
-          />
-          <HiMagnifyingGlass className="absolute left-5 top-1/2 -translate-y-1/2 text-purple-300 text-xl group-focus-within:text-pink-400 transition-colors pointer-events-none" />
+    <div className="flex flex-col gap-18">
+      <Marquee
+        frame="hero"
+        bulbs={24}
+        className="flex flex-col gap-9 px-5 pt-7 pb-8 md:px-12 md:pb-12"
+      >
+        <div className="grid items-stretch gap-10 lg:grid-cols-[1.6fr_1fr] lg:gap-12">
+          <div className="flex min-w-0 flex-col gap-5">
+            <Kicker>Tonight's episode is yours</Kicker>
+            <h1 className="font-display text-hero leading-[1.02]">
+              Host your own <span className="text-spotlight">game show.</span>
+            </h1>
+            <p className="max-w-130 text-lead text-soft">
+              Type a topic, AI writes the questions, and the whole room plays
+              live with a six-digit code.
+            </p>
+            <QuickWriteForm />
+            <Link
+              to="/create"
+              state={{ mode: "create" }}
+              className="self-start text-label text-spotlight underline hover:text-spotlight-soft"
+            >
+              Or build it question by question
+            </Link>
+          </div>
+          <JoinPanel />
         </div>
-        
-        {/* Filter */}
-        <Filter 
-          items={categories}
-          selected={category}
-          onChange={setCategory}
+      </Marquee>
+
+      <section id="browse" className="flex scroll-mt-6 flex-col gap-7">
+        <div className="flex flex-wrap items-end justify-between gap-5">
+          <h2 className="font-display text-section leading-tight">
+            Pick a category
+          </h2>
+          <div className="flex w-full flex-wrap gap-3 md:w-auto">
+            <label className="flex h-12 grow items-center gap-2.5 rounded-full bg-stage px-4.5 focus-within:inset-ring-2 focus-within:inset-ring-spotlight">
+              <HiMagnifyingGlass
+                aria-hidden="true"
+                className="size-5 shrink-0 text-muted"
+              />
+              <input
+                type="search"
+                aria-label="Search shows"
+                placeholder="Search shows"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full min-w-0 bg-transparent text-base text-cue outline-none placeholder:text-muted md:w-50"
+              />
+            </label>
+            <Select
+              tone="stage"
+              aria-label="Category"
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+              className="max-md:w-full"
+            >
+              <option value="Any">Any category</option>
+              {CATEGORIES.map((name) => (
+                <option key={name}>{name}</option>
+              ))}
+            </Select>
+          </div>
+        </div>
+        {publicGames.length > 0 ? (
+          <GameList games={publicGames} />
+        ) : (
+          <EmptyStage>
+            {isFiltering
+              ? "No shows match. Try another search or category."
+              : "No public shows yet."}
+          </EmptyStage>
+        )}
+      </section>
+
+      <section id="my-shows" className="flex scroll-mt-6 flex-col gap-7">
+        <MyShows
+          games={userGames}
+          isAuthenticated={isAuthenticated}
+          isFiltering={isFiltering}
         />
-      </div>
+      </section>
+    </div>
+  );
+}
 
-      {isAuthenticated ? (
-        <GameList type="private" games={userGames} />
-      ) : (
-        <div className="w-full bg-white/5 backdrop-blur-sm rounded-3xl p-10 mb-8 border border-white/5 flex flex-col items-center justify-center text-center hover:bg-white/10 hover:border-white/10 transition-all duration-300 group shadow-lg shadow-black/20">
-          <Link to="/login" className="flex flex-col items-center gap-3">
-            <h2 className="text-2xl md:text-4xl font-black uppercase italic tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-green-400 to-emerald-400 group-hover:scale-105 transition-transform duration-300 drop-shadow-sm">
-              Login to create your own TrivMe with AI!
-            </h2>
-            <div className="flex items-center gap-2 text-white/50 text-sm font-bold tracking-[0.2em] uppercase group-hover:text-green-400 transition-colors duration-300">
-              Start Creating Now <HiArrowLongRight className="text-xl group-hover:translate-x-2 transition-transform duration-300" />
-            </div>
-          </Link>
+function MyShows({ games, isAuthenticated, isFiltering }) {
+  if (games.length > 0)
+    return (
+      <>
+        <h2 className="font-display text-section leading-tight">Your shows</h2>
+        <GameList games={games} />
+      </>
+    );
+
+  const title = (
+    <h2 className="font-display text-[1.625rem] leading-tight">Your shows</h2>
+  );
+
+  if (!isAuthenticated)
+    return (
+      <EmptyStage title={title} action={<Button to="/login">Log in</Button>}>
+        Log in to write shows and keep them here.
+      </EmptyStage>
+    );
+
+  if (isFiltering)
+    return (
+      <EmptyStage title={title}>
+        None of your shows match this search.
+      </EmptyStage>
+    );
+
+  return (
+    <EmptyStage
+      title={title}
+      action={<Button to="/create">Write your first show</Button>}
+    >
+      You haven't hosted anything yet. The stage is empty.
+    </EmptyStage>
+  );
+}
+
+function QuickWriteForm() {
+  const [prompt, setPrompt] = useState("");
+  const [numQuestions, setNumQuestions] = useState(10);
+  const [isPrivate, setIsPrivate] = useState(false);
+  const { isAuthenticated } = useAuth();
+  const { writeShow, isWriting } = useWriteShow();
+  const navigate = useNavigate();
+
+  function handleSubmit(e) {
+    e.preventDefault();
+    if (!prompt.trim()) return;
+    if (!isAuthenticated) {
+      toast.error("Log in to write a show");
+      navigate("/login");
+      return;
+    }
+
+    writeShow(
+      { prompt, numQuestions, isPrivate },
+      { onSuccess: (show) => navigate("/create", { state: { show } }) },
+    );
+  }
+
+  return (
+    <CueCard
+      as="form"
+      onSubmit={handleSubmit}
+      className="flex -rotate-[0.6deg] flex-col gap-3.5 p-5"
+    >
+      <label
+        htmlFor="topic"
+        className="font-display text-tiny tracking-sign text-cue-label"
+      >
+        HOST'S CUE CARD
+      </label>
+      <textarea
+        id="topic"
+        rows={2}
+        required
+        value={prompt}
+        disabled={isWriting}
+        onChange={(e) => setPrompt(e.target.value)}
+        placeholder="A quiz on the fifth Harry Potter book, focused on the Department of Mysteries"
+        className="w-full resize-none border-b-2 max-sm:min-h-22 border-dashed border-cue-edge bg-transparent pb-2.5 text-lg leading-snug outline-none placeholder:text-cue-placeholder focus:border-ink"
+      />
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-4 text-label font-semibold">
+          <label className="flex items-center gap-2">
+            Questions
+            <QuestionCountInput
+              value={numQuestions}
+              onChange={setNumQuestions}
+              disabled={isWriting}
+              className="w-16! px-1! text-center font-extrabold!"
+            />
+          </label>
+          <label className="flex min-h-11 cursor-pointer items-center gap-2">
+            <input
+              type="checkbox"
+              checked={isPrivate}
+              disabled={isWriting}
+              onChange={(e) => setIsPrivate(e.target.checked)}
+              className="size-5 accent-buzzer"
+            />
+            Private
+          </label>
         </div>
-      )}
-
-      <GameList type="public" games={publicGames} />
-    </>
+        <Button
+          type="submit"
+          variant="buzzer"
+          disabled={isWriting}
+          className="text-base"
+        >
+          {isWriting ? "Writing..." : "Write my show"}
+        </Button>
+      </div>
+    </CueCard>
   );
 }
 

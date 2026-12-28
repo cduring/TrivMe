@@ -1,5 +1,127 @@
-@import url('https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&family=Press+Start+2P&family=Righteous&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;600;800&family=Bungee&family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&family=Press+Start+2P&family=Righteous&display=swap");
 @import "tailwindcss";
+
+/* Game Show design tokens. Every colour, size, radius and shadow lives here. */
+@theme {
+  --font-sans: "Google Sans", system-ui, sans-serif;
+  --font-display: "Bungee", sans-serif;
+
+  /* Surfaces */
+  --color-studio: #0e1630;
+  --color-stage: #16214a;
+  --color-backstage: #0a1024;
+  --color-board: #1b2fa0;
+  --color-board-lit: #2a3fc0;
+  --color-board-edge: #2d44c4;
+  --color-scrim: rgb(5 9 24 / 0.78);
+
+  /* Lines */
+  --color-line: #23305e;
+  --color-line-soft: #2a3768;
+  --color-rim: #3a4680;
+
+  /* Accents */
+  --color-spotlight: #ffc533;
+  --color-spotlight-soft: #ffe08a;
+  --color-bulb: #ffd45c;
+  --color-buzzer: #d93a30;
+  --color-buzzer-bright: #e8443a;
+  --color-buzzer-dark: #a62a22;
+  --color-buzzer-deep: #8e1f18;
+  --color-buzzer-rim: #2a1414;
+  --color-coral: #ff7a6e;
+  --color-danger: #ff8f84;
+  --color-danger-line: #5a2a36;
+
+  /* Text on navy */
+  --color-soft: #c8cdeb;
+  --color-tile-text: #c9cef0;
+  --color-muted: #a9b0d6;
+  --color-faint: #7c84ac;
+
+  /* Cue cards */
+  --color-cue: #f5eedc;
+  --color-ink: #1a1a2e;
+  --color-cue-row: #efe5cc;
+  --color-cue-well: #e9dec1;
+  --color-cue-rule: #e4d8b8;
+  --color-cue-edge: #c9b98c;
+  --color-cue-label: #6b5a2e;
+  --color-cue-muted: #5c5340;
+  --color-cue-placeholder: #7a7055;
+
+  /* Results */
+  --color-correct: #1c6b42;
+  --color-correct-edge: #2fbf71;
+  --color-correct-tint: #d3f0de;
+  --color-correct-label: #bff2d3;
+  --color-correct-text: #e3f7eb;
+  --color-silver: #c9cef0;
+  --color-bronze: #e09a5b;
+
+  /* Type: fixed sizes for reading, fluid sizes for headlines */
+  --text-tiny: 0.8125rem;
+  --text-label: 0.9375rem;
+  --text-md: 1.0625rem;
+  --text-lead: 1.1875rem;
+  --text-section: clamp(1.625rem, 3.2vw, 2.5rem);
+  --text-headline: clamp(2rem, 4.4vw, 3.5rem);
+  --text-hero: clamp(2.375rem, 5.4vw, 4.25rem);
+  --text-shout: clamp(2.5rem, 5.8vw, 5.25rem);
+  --text-question: clamp(1.625rem, 3.9vw, 3.5rem);
+  --text-code: clamp(1.5rem, 4.6vw, 4.125rem);
+  --tracking-kicker: 2px;
+  --tracking-sign: 1px;
+
+  --radius-badge: 4px;
+  --radius-chip: 10px;
+  --radius-field: 12px;
+  --radius-row: 14px;
+  --radius-tile: 16px;
+  --radius-card: 20px;
+  --radius-panel: 28px;
+
+  --shadow-buzzer: 0 5px 0 var(--color-buzzer-deep);
+  --shadow-buzzer-lg: 0 7px 0 var(--color-buzzer-deep);
+  --shadow-big-buzzer: inset 0 -14px 0 var(--color-buzzer-dark), 0 8px 0 #000;
+  --shadow-cue: 0 10px 0 var(--color-backstage);
+  --shadow-tile:
+    inset 0 0 0 2px var(--color-board-edge), 0 6px 0 var(--color-backstage);
+  --shadow-tile-picked:
+    inset 0 0 0 4px var(--color-spotlight), 0 6px 0 var(--color-backstage);
+  --shadow-bulb: 0 0 10px var(--color-spotlight);
+  --shadow-marquee:
+    0 0 0 4px var(--color-spotlight), 0 0 0 10px var(--color-studio),
+    0 0 0 12px var(--color-rim);
+  --shadow-marquee-hero:
+    0 0 0 4px var(--color-spotlight), 0 0 0 10px var(--color-stage),
+    0 0 0 12px var(--color-rim);
+  --shadow-marquee-slim:
+    0 0 0 3px var(--color-spotlight), 0 0 0 8px var(--color-studio),
+    0 0 0 10px var(--color-rim);
+  --shadow-dialog:
+    0 0 0 4px var(--color-spotlight), 0 30px 80px rgb(0 0 0 / 0.5);
+
+  --container-stage: 1200px;
+
+  --animate-blink: blink 1.6s steps(2) infinite;
+  @keyframes blink {
+    from {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.35;
+    }
+  }
+}
+
+@layer base {
+  /* Cue cards set --focus to ink, because gold disappears on cream */
+  :focus-visible {
+    outline: 3px solid var(--focus, var(--color-spotlight-soft));
+    outline-offset: 2px;
+  }
+}
 
 .righteous-regular {
   font-family: "Righteous", sans-serif;
@@ -39,7 +161,6 @@
   font-weight: 400;
   font-style: normal;
 }
-
 
 @layer components {
   .wobbling-3 {

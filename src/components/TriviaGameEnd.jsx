@@ -175,14 +175,14 @@ export default function TriviaGameEnd({ game, session }) {
         {/* Modals */}
         <Modal.Window name="end-game-confirmation">
           <ConfirmAction
-            message="Are you sure you want to completely end this game session for everyone?"
+            title="Are you sure you want to completely end this game session for everyone?"
             disabled={isDeleting}
             onAction={handleEndGame}
           />
         </Modal.Window>
         <Modal.Window name="leave-game">
           <ConfirmAction
-            message="Are you sure you want to leave this game?"
+            title="Are you sure you want to leave this game?"
             disabled={isDeletingPlayer}
             onAction={handleLeaveGame}
           />

@@ -125,7 +125,7 @@ export default function QuestionBuilder() {
             </Modal.Open>
             <Modal.Window name="play-game">
               <ConfirmAction
-                message="Ready to start this game?"
+                title="Ready to start this game?"
                 disabled={isStartingGame}
                 onAction={() => startGame(gameId)}
                 confirmLabel="Let's Play!"
