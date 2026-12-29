@@ -10,6 +10,7 @@ import TriviaGameResults from "../components/TriviaGameResults";
 import TriviaReady from "../components/TriviaReady";
 import TriviaRoundHeader from "../components/TriviaRoundHeader";
 import { useUpdatePlayer, useGetPlayers } from "../hooks/usePlayer";
+import { loadPick, savePick } from "../utils/savedPick";
 import { isHosting } from "../utils/session";
 
 export default function TriviaGame({ game, session }) {
@@ -22,10 +23,11 @@ export default function TriviaGame({ game, session }) {
   const { players = [] } = useGetPlayers(session.id);
 
   const [timeRemaining, setTimeRemaining] = useState(0);
-  const [selectedAnswer, setSelectedAnswer] = useState(null);
+  const [savedPick] = useState(() => loadPick(session, currentPlayer?.id));
+  const [selectedAnswer, setSelectedAnswer] = useState(savedPick?.answer ?? null);
   const [showAnswers, setShowAnswers] = useState(false);
-  const [isAnswerLocked, setIsAnswerLocked] = useState(false);
-  const [scoreBeforeAnswer, setScoreBeforeAnswer] = useState(0);
+  const [isAnswerLocked, setIsAnswerLocked] = useState(savedPick !== null);
+  const [scoreBeforeAnswer, setScoreBeforeAnswer] = useState(savedPick?.scoreBefore ?? 0);
 
   const currentQuestionId = session.currentQuestionId;
   const currentQuestion = currentQuestionId ? questions?.find((q) => q.id === currentQuestionId) : null;
@@ -100,6 +102,10 @@ export default function TriviaGame({ game, session }) {
       // Submit answer
       if (currentPlayer) {
         setScoreBeforeAnswer(currentPlayer.score);
+        savePick(session, currentPlayer.id, {
+          answer: answerIndex,
+          scoreBefore: currentPlayer.score,
+        });
         const isCorrect = answerIndex === currentQuestion.answer;
         createAnswer({
           sessionId: session.id,
