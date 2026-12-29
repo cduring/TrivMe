@@ -10,7 +10,7 @@ export default function NoticePanel({ kicker, title, children, actions }) {
         className="flex w-full max-w-2xl flex-col items-center gap-5 px-6 pt-7 pb-10 text-center md:px-12"
       >
         <Kicker className="mt-3">{kicker}</Kicker>
-        <h1 className="font-display text-section leading-none">{title}</h1>
+        <h1 className="font-display text-section leading-none text-balance">{title}</h1>
         {children && <p className="max-w-md text-md text-soft">{children}</p>}
         <div className="mt-2 flex flex-wrap justify-center gap-3">{actions}</div>
       </Marquee>
