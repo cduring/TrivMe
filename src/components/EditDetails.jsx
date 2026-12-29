@@ -1,12 +1,19 @@
 import { useForm } from "react-hook-form";
-import { useUpdateGame } from "../hooks/useGame";
 import Button from "./Button";
 import CueCard from "./CueCard";
 import Kicker from "./Kicker";
 import ShowFields from "./ShowFields";
 
-// Goes inside a Modal.Window, which passes in onCloseModal and titleId
-export default function EditDetails({ game, onCloseModal, titleId }) {
+// Goes inside a Modal.Window, which passes in onCloseModal and titleId.
+// onSave gets the new details and an onSuccess to call once they're kept.
+export default function EditDetails({
+  game,
+  onSave,
+  isSaving = false,
+  submitLabel = "Save details",
+  onCloseModal,
+  titleId,
+}) {
   const form = useForm({
     defaultValues: {
       title: game.title,
@@ -15,10 +22,9 @@ export default function EditDetails({ game, onCloseModal, titleId }) {
       isPrivate: !!game.isPrivate,
     },
   });
-  const { updateGame, isUpdatingGame } = useUpdateGame();
 
   function onSubmit(details) {
-    updateGame({ id: game.id, details }, { onSuccess: onCloseModal });
+    onSave(details, { onSuccess: onCloseModal });
   }
 
   return (
@@ -35,13 +41,13 @@ export default function EditDetails({ game, onCloseModal, titleId }) {
         onSubmit={form.handleSubmit(onSubmit)}
         className="flex flex-col gap-4.5 p-5"
       >
-        <ShowFields form={form} disabled={isUpdatingGame} />
+        <ShowFields form={form} disabled={isSaving} />
         <div className="flex flex-wrap justify-end gap-2.5 border-t-2 border-cue-rule pt-5">
           <Button variant="cueOutline" onClick={onCloseModal}>
             Cancel
           </Button>
-          <Button type="submit" variant="ink" disabled={isUpdatingGame}>
-            {isUpdatingGame ? "Saving..." : "Save details"}
+          <Button type="submit" variant="ink" disabled={isSaving}>
+            {isSaving ? "Saving..." : submitLabel}
           </Button>
         </div>
       </CueCard>

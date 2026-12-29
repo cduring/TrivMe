@@ -7,6 +7,15 @@ export function findQuestionProblem({ text, options, answer, points }) {
   return null;
 }
 
+// The first problem in a list, naming the question it's in, or null
+export function findFirstProblem(questions, firstNumber = 1) {
+  for (const [i, question] of questions.entries()) {
+    const problem = findQuestionProblem(question);
+    if (problem) return `Question ${firstNumber + i}: ${problem.toLowerCase()}`;
+  }
+  return null;
+}
+
 export function replaceAt(list, index, value) {
   return list.map((item, i) => (i === index ? value : item));
 }

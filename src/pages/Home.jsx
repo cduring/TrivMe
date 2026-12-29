@@ -14,9 +14,10 @@ import Marquee from "../components/Marquee";
 import QuestionCountInput from "../components/QuestionCountInput";
 import TopicField from "../components/TopicField";
 import { useAuth } from "../contexts/AuthContext";
+import { useShowWriter } from "../contexts/ShowWriterContext";
 import { useGetGames } from "../hooks/useGame";
-import { useWriteShow } from "../hooks/useWriteShow";
 import { CATEGORIES } from "../utils/constants";
+import { loadDraft } from "../utils/showDraft";
 import Spinner from "./Spinner";
 
 function Home() {
@@ -182,9 +183,10 @@ function QuickWriteForm() {
   const [prompt, setPrompt] = useState("");
   const [numQuestions, setNumQuestions] = useState(10);
   const [isPrivate, setIsPrivate] = useState(false);
-  const { isAuthenticated } = useAuth();
-  const { writeShow, isWriting } = useWriteShow();
+  const { user, isAuthenticated } = useAuth();
+  const { writeShow, isWriting, clearAttempt } = useShowWriter();
   const navigate = useNavigate();
+  const unsavedShow = isWriting ? null : loadDraft(user?.id);
 
   function handleSubmit(e) {
     e.preventDefault();
@@ -195,10 +197,8 @@ function QuickWriteForm() {
       return;
     }
 
-    writeShow(
-      { prompt, numQuestions, isPrivate },
-      { onSuccess: (show) => navigate("/create", { state: { show } }) },
-    );
+    writeShow({ prompt, numQuestions, isPrivate });
+    navigate("/create/review");
   }
 
   return (
@@ -246,6 +246,29 @@ function QuickWriteForm() {
           {isWriting ? "Writing..." : "Write my show"}
         </Button>
       </div>
+      {isWriting && (
+        <p className="border-t-2 border-cue-rule pt-3.5 text-label text-cue-muted">
+          Your show is being written.{" "}
+          <Link
+            to="/create/review"
+            className="font-semibold text-ink underline"
+          >
+            See how it's going
+          </Link>
+        </p>
+      )}
+      {unsavedShow && (
+        <p className="border-t-2 border-cue-rule pt-3.5 text-label break-words text-cue-muted">
+          Writing a new show replaces your unsaved one, "{unsavedShow.title}".{" "}
+          <Link
+            to="/create/review"
+            onClick={clearAttempt}
+            className="font-semibold text-ink underline"
+          >
+            Review it first
+          </Link>
+        </p>
+      )}
     </CueCard>
   );
 }

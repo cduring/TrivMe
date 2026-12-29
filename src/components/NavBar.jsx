@@ -1,4 +1,4 @@
-import { Link, NavLink, useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
 import { useSignOut } from "../hooks/useAuth";
 import Button from "./Button";
@@ -13,7 +13,9 @@ function NavBar() {
   const { isAuthenticated } = useAuth();
   const { signOut, isSigningOut } = useSignOut();
   const { pathname } = useLocation();
-  const isEditingShow = pathname.startsWith("/create/");
+  // A show being reviewed isn't saved yet, so it's still being created
+  const isCreatingShow = /^\/create(\/review)?\/?$/.test(pathname);
+  const isEditingShow = pathname.startsWith("/create/") && !isCreatingShow;
   const accountLink =
     "cursor-pointer px-2 py-3 text-sm font-semibold text-muted hover:text-cue";
 
@@ -21,15 +23,13 @@ function NavBar() {
     <header className="mx-auto flex w-full max-w-stage flex-wrap items-center justify-between gap-x-4 gap-y-3 px-5 py-6 md:px-10">
       <Logo badge="ON AIR" to="/" />
       <nav aria-label="Main" className="flex flex-wrap items-center gap-x-1 gap-y-2 max-md:-ml-3 md:gap-x-2">
-        <NavLink
+        <Link
           to="/create"
-          end
-          className={({ isActive }) =>
-            `${linkBase} ${isActive ? linkActive : linkIdle}`
-          }
+          aria-current={isCreatingShow ? "page" : undefined}
+          className={`${linkBase} ${isCreatingShow ? linkActive : linkIdle}`}
         >
           Create
-        </NavLink>
+        </Link>
         <Link to="/#browse" className={`${linkBase} ${linkIdle}`}>
           Browse
         </Link>

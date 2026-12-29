@@ -1,3 +1,4 @@
+import { createQuestions } from "./apiQuestions";
 import supabase from "./supabase";
 
 export async function createGame(game) {
@@ -13,6 +14,27 @@ export async function createGame(game) {
   }
 
   return data;
+}
+
+// Saves a game together with its questions
+export async function saveShow(game, questions) {
+  const savedGame = await createGame(game);
+
+  try {
+    await createQuestions(
+      questions.map((question) => ({
+        ...question,
+        gameId: savedGame.id,
+        user_id: game.ownerId,
+      }))
+    );
+  } catch (err) {
+    // Take the game back out, so trying again doesn't leave an empty copy
+    await deleteGame(savedGame.id).catch(console.error);
+    throw err;
+  }
+
+  return savedGame;
 }
 
 export async function getGame(id) {

@@ -174,6 +174,8 @@ src/
 
 The `generate` Edge Function writes shows with Gemini. It keeps the API key out of the browser and only accepts logged-in users. Its code is in `supabase/functions/generate/index.ts`.
 
+Shows are written at `/create/review`, and a finished one stays there as a draft. The draft stays in the browser tab (`sessionStorage`) and only reaches the database when the user saves it.
+
 To set it up in the Supabase dashboard:
 
 1. Under **Edge Functions > Secrets**, add `GEMINI_API_KEY`

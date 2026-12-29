@@ -2,25 +2,13 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   createGame as createGameApi,
   deleteGame as deleteGameApi,
-  generateGame as generateGameApi,
   getGame,
   getGames,
+  saveShow as saveShowApi,
   updateGame as updateGameApi,
 } from "../services/apiGames";
 import toast from "react-hot-toast";
-
-export function useGenerateGame() {
-  const {
-    mutate: generateGame,
-    data: game,
-    isPending: isGenerating,
-  } = useMutation({
-    mutationFn: generateGameApi,
-    onError: (err) => toast.error("Failed to generate :("),
-  });
-
-  return { generateGame, game, isLoading: isGenerating };
-}
+import { clearDraft } from "../utils/showDraft";
 
 export function useCreateGame() {
   const queryClient = useQueryClient();
@@ -35,6 +23,23 @@ export function useCreateGame() {
   });
 
   return { isCreating, createGame };
+}
+
+// Saves a reviewed draft: the game and all its questions
+export function useSaveShow() {
+  const queryClient = useQueryClient();
+
+  const { mutate: saveShow, isPending: isSavingShow } = useMutation({
+    mutationFn: ({ game, questions }) => saveShowApi(game, questions),
+    onSuccess: () => {
+      clearDraft();
+      queryClient.invalidateQueries({ queryKey: ["games"] });
+      toast.success("Show saved!");
+    },
+    onError: (err) => toast.error(err.message),
+  });
+
+  return { saveShow, isSavingShow };
 }
 
 export function useUpdateGame() {

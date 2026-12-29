@@ -7,9 +7,11 @@ import GameController from "./pages/GameController";
 import PageNotFound from "./pages/PageNotFound";
 import CreateController from "./pages/CreateController";
 import QuestionBuilder from "./pages/QuestionBuilder";
+import ReviewShow from "./pages/ReviewShow";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AuthProvider } from "./contexts/AuthContext";
 import { PlayerProvider } from "./contexts/PlayerContext";
+import { ShowWriterProvider } from "./contexts/ShowWriterContext";
 import { Toaster } from "react-hot-toast";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 
@@ -26,20 +28,23 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <PlayerProvider>
-          <BrowserRouter>
-            <Routes>
-              <Route path="/" element={<AppLayout />}>
-                <Route index element={<Home />} />
-                <Route path="/login" element={<Login />} />
-                <Route path="/signup" element={<Login />} />
-                <Route path="/join" element={<Join />} />
-                <Route path="/game/:sessionCode" element={<GameController />} />
-                <Route path="/create" element={<CreateController />} />
-                <Route path="/create/:gameId" element={<QuestionBuilder />} />
-                <Route path="*" element={<PageNotFound />} />
-              </Route>
-            </Routes>
-          </BrowserRouter>
+          <ShowWriterProvider>
+            <BrowserRouter>
+              <Routes>
+                <Route path="/" element={<AppLayout />}>
+                  <Route index element={<Home />} />
+                  <Route path="/login" element={<Login />} />
+                  <Route path="/signup" element={<Login />} />
+                  <Route path="/join" element={<Join />} />
+                  <Route path="/game/:sessionCode" element={<GameController />} />
+                  <Route path="/create" element={<CreateController />} />
+                  <Route path="/create/review" element={<ReviewShow />} />
+                  <Route path="/create/:gameId" element={<QuestionBuilder />} />
+                  <Route path="*" element={<PageNotFound />} />
+                </Route>
+              </Routes>
+            </BrowserRouter>
+          </ShowWriterProvider>
         </PlayerProvider>
       </AuthProvider>
       {import.meta.env.DEV && <ReactQueryDevtools />}

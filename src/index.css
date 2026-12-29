@@ -106,6 +106,15 @@
 
   --container-stage: 1200px;
 
+  /* Something that has just arrived. Dimmed first, then lit. */
+  --animate-lights-up: lights-up 0.45s ease-out backwards;
+  @keyframes lights-up {
+    from {
+      opacity: 0.25;
+      transform: translateY(6px);
+    }
+  }
+
   --animate-blink: blink 1.6s steps(2) infinite;
   @keyframes blink {
     from {

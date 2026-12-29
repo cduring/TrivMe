@@ -1,7 +1,7 @@
 import { useState } from "react";
 import toast from "react-hot-toast";
 import { useCreateQuestions } from "../hooks/useQuestions";
-import { findQuestionProblem, replaceAt } from "../utils/questions";
+import { findFirstProblem, replaceAt } from "../utils/questions";
 import Button from "./Button";
 import QuestionItem from "./QuestionItem";
 
@@ -18,12 +18,10 @@ export default function NewQuestions({ gameId, userId, firstNumber }) {
   const { createQuestions, isCreatingQuestions } = useCreateQuestions(gameId);
 
   function handleSave() {
-    for (const [i, draft] of drafts.entries()) {
-      const problem = findQuestionProblem(draft);
-      if (problem) {
-        toast.error(`Question ${firstNumber + i}: ${problem.toLowerCase()}`);
-        return;
-      }
+    const problem = findFirstProblem(drafts, firstNumber);
+    if (problem) {
+      toast.error(problem);
+      return;
     }
 
     createQuestions(
