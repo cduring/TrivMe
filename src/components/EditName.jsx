@@ -1,41 +1,54 @@
 import { useState } from "react";
-import { usePlayerContext } from "../contexts/PlayerContext";
+import { HiOutlinePencil } from "react-icons/hi2";
 import { useUpdatePlayer } from "../hooks/usePlayer";
+import Avatar from "./Avatar";
+import Button from "./Button";
 
-import { FaCheckCircle } from "react-icons/fa";
-
-export default function EditName({ sessionId }) {
-  const { currentPlayer } = usePlayerContext();
+// Your own row in the contestants list, where you can change your name
+export default function EditName({ player, sessionId }) {
   const { updatePlayer, isUpdating } = useUpdatePlayer(sessionId);
-  const [name, setName] = useState(currentPlayer?.nickname || "");
+  const [name, setName] = useState(player.nickname);
 
-  const handleSubmit = (e) => {
+  const newName = name.trim();
+  const hasChanged = newName !== "" && newName !== player.nickname;
+
+  function handleSubmit(e) {
     e.preventDefault();
-    if (!name.trim() || !currentPlayer) return;
-
-    updatePlayer({
-      id: currentPlayer.id,
-      updates: { nickname: name.trim() },
-    });
-  };
+    if (!hasChanged) return;
+    updatePlayer({ id: player.id, updates: { nickname: newName } });
+  }
 
   return (
-    <form onSubmit={handleSubmit} className="flex gap-2 items-center w-full md:max-w-xs">
-      <input
-        type="text"
-        value={name}
-        onChange={(e) => setName(e.target.value)}
-        disabled={isUpdating}
-        className="flex-1 px-3 py-2 md:px-4 md:py-3 rounded-lg text-gray-800 text-sm md:text-lg font-bold bg-white/90 focus:outline-none focus:ring-2 md:focus:ring-4 focus:ring-green-400 shadow-md md:shadow-lg min-w-0"
-        placeholder="Nickname"
-      />
-      <button
-        type="submit"
-        disabled={isUpdating || !name.trim()}
-        className="bg-green-500 text-white p-2 md:p-3 rounded-lg hover:bg-green-600 transition-all transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed shadow-md md:shadow-lg flex items-center justify-center aspect-square shrink-0"
-      >
-        <FaCheckCircle className="text-xl md:text-2xl" />
-      </button>
+    <form
+      onSubmit={handleSubmit}
+      className="overflow-hidden rounded-tile border-2 border-spotlight bg-backstage"
+    >
+      <div className="flex justify-between bg-spotlight px-4 pt-1 pb-1.5 font-display text-xs text-studio">
+        <span>YOUR NAMEPLATE</span>
+        <span>YOU</span>
+      </div>
+      <div className="flex items-center gap-3 px-3.5 py-3">
+        <Avatar name={player.nickname} />
+        <label className="relative min-w-0 flex-1">
+          <input
+            aria-label="Your display name"
+            autoComplete="off"
+            value={name}
+            disabled={isUpdating}
+            onChange={(e) => setName(e.target.value)}
+            className="h-11 w-full rounded-chip bg-stage pr-10 pl-3 text-lg font-extrabold text-cue disabled:opacity-60"
+          />
+          <HiOutlinePencil
+            aria-hidden="true"
+            className="pointer-events-none absolute top-1/2 right-3 size-5 -translate-y-1/2 text-muted"
+          />
+        </label>
+        {hasChanged && (
+          <Button type="submit" size="sm" disabled={isUpdating}>
+            {isUpdating ? "Saving..." : "Save"}
+          </Button>
+        )}
+      </div>
     </form>
   );
 }
