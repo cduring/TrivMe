@@ -1,7 +1,13 @@
+import BulbRow from "../components/BulbRow";
+
 function Spinner() {
   return (
-    <div className="absolute bg-slate-200/1 inset-0 backdrop-blur-xs flex items-center justify-center z-100">
-      <div className="wobbling-3"></div>
+    <div
+      role="status"
+      aria-label="Loading"
+      className="fixed inset-0 z-100 flex items-center justify-center bg-studio/70 backdrop-blur-xs"
+    >
+      <BulbRow count={9} className="gap-3.5" />
     </div>
   );
 }

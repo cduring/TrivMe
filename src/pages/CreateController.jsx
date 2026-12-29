@@ -1,105 +1,89 @@
 import { useState } from "react";
+import { useLocation } from "react-router-dom";
+import Button from "../components/Button";
+import Kicker from "../components/Kicker";
+import NoticePanel from "../components/NoticePanel";
 import { useAuth } from "../contexts/AuthContext";
-import GenerateGame from "./GenerateGame";
 import Create from "./Create";
-import { HiSparkles, HiPencilSquare } from "react-icons/hi2";
+import GenerateGame from "./GenerateGame";
 import Spinner from "./Spinner";
-import { useNavigate } from "react-router-dom";
-import { ImConfused2 } from "react-icons/im";
+
+const TABS = [
+  { mode: "generate", label: "Conjure it with AI", panel: <GenerateGame /> },
+  { mode: "create", label: "Build by hand", panel: <Create /> },
+];
 
 function CreateController() {
-  const navigate = useNavigate();
-  const [mode, setMode] = useState("generate"); // "generate" or "create"
+  const { state } = useLocation();
+  const [mode, setMode] = useState(state?.mode ?? "generate");
   const { isLoading: isLoadingUser, isAuthenticated } = useAuth();
 
   if (isLoadingUser) return <Spinner />;
 
-  if (!isAuthenticated) {
+  if (!isAuthenticated)
     return (
-      <>
-        {isLoadingUser && <Spinner />}
-        <style>{`
-          @keyframes breathe {
-            0%, 100% { transform: scale(1); opacity: 0.8; }
-            50% { transform: scale(1.15); opacity: 1; }
-          }
-        `}</style>
-        <div className="h-[400px] flex flex-col font-normal justify-center items-center px-4 gap-10">
-          <div className="animate-[spin_10s_linear_infinite]">
-            <ImConfused2 size={200} className="text-purple-300" style={{ animation: 'breathe 3s ease-in-out infinite' }} />
-          </div>
-          <div className="flex flex-col text-3xl gap-2">
-            <h3 className="text-center">
-              Sorry, you need to be{" "}
-              <strong className="text-red-400">logged in</strong> to create a
-              new TrivMe!
-              <br />
-            </h3>
-            <button
-              className="font-semibold underline hover:text-red-500 transition-colors duration-150 ease-in-out cursor-pointer"
-              onClick={() => navigate("/login")}
-            >
-              Log in here.
-            </button>
-          </div>
-        </div>
-      </>
+      <NoticePanel
+        kicker="Pre-production"
+        title="Log in to write a show."
+        actions={
+          <>
+            <Button size="lg" to="/login">
+              Log in
+            </Button>
+            <Button variant="outline" size="lg" to="/signup">
+              Sign up
+            </Button>
+          </>
+        }
+      >
+        Your shows are saved to your account, so you can edit and host them
+        again.
+      </NoticePanel>
     );
-  }
 
   return (
-    <div className="flex flex-col items-center w-full max-w-4xl mx-auto py-8 px-4 gap-8">
-      {/* Title */}
-      <h1 className="text-3xl md:text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-violet-400 to-pink-400 text-center animate-pulse">
-        {mode === "generate"
-          ? "Generate your own Game with AI"
-          : "Build your own Trivia Game"}
-      </h1>
-
-      {/* Toggle Switch */}
-      <div className="flex bg-purple-900/50 p-1 rounded-full border border-purple-700/50 shadow-inner">
-        <button
-          onClick={() => setMode("generate")}
-          className={`
-            flex items-center gap-2 px-6 py-3 rounded-full font-bold transition-all duration-300
-            ${
-              mode === "generate"
-                ? "bg-violet-600 text-white shadow-lg shadow-violet-500/30 scale-105"
-                : "text-purple-300 hover:text-white hover:bg-white/5"
-            }
-          `}
+    <div className="flex flex-col gap-8">
+      <div className="flex flex-wrap items-end justify-between gap-6">
+        <div className="flex flex-col gap-2.5">
+          <Kicker>Pre-production</Kicker>
+          <h1 className="font-display text-headline leading-none">
+            Write a new show
+          </h1>
+        </div>
+        <div
+          role="tablist"
+          aria-label="How to write it"
+          className="flex gap-1.5 rounded-full bg-backstage p-1.5 max-sm:w-full"
         >
-          <HiSparkles className={mode === "generate" ? "animate-pulse" : ""} />
-          Generate with AI
-        </button>
-        <button
-          onClick={() => setMode("create")}
-          className={`
-            flex items-center gap-2 px-6 py-3 rounded-full font-bold transition-all duration-300
-            ${
-              mode === "create"
-                ? "bg-pink-600 text-white shadow-lg shadow-pink-500/30 scale-105"
-                : "text-purple-300 hover:text-white hover:bg-white/5"
-            }
-          `}
-        >
-          <HiPencilSquare />
-          Build Manually
-        </button>
+          {TABS.map((tab) => (
+            <button
+              key={tab.mode}
+              type="button"
+              role="tab"
+              id={`${tab.mode}-tab`}
+              aria-controls={`${tab.mode}-panel`}
+              aria-selected={mode === tab.mode}
+              onClick={() => setMode(tab.mode)}
+              className="min-h-11.5 cursor-pointer rounded-full px-3 text-label font-semibold hover:text-spotlight-soft aria-selected:bg-spotlight aria-selected:font-extrabold aria-selected:text-studio max-sm:flex-1 sm:px-5.5"
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
       </div>
 
-      {/* Content Area */}
-      <div className="w-full transition-all duration-500 ease-in-out">
-        {mode === "generate" ? (
-          <div className="animate-in fade-in slide-in-from-left-4 duration-500">
-            <GenerateGame />
-          </div>
-        ) : (
-          <div className="animate-in fade-in slide-in-from-right-4 duration-500">
-            <Create />
-          </div>
-        )}
-      </div>
+      {/* Both stay mounted, so switching tabs never loses text or a show being written */}
+      {TABS.map((tab) => (
+        <div
+          key={tab.mode}
+          role="tabpanel"
+          id={`${tab.mode}-panel`}
+          aria-labelledby={`${tab.mode}-tab`}
+          hidden={mode !== tab.mode}
+        >
+          {tab.panel}
+        </div>
+      ))}
     </div>
   );
 }

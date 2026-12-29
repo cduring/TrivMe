@@ -1,24 +1,28 @@
-import { useGetQuestions } from "../hooks/useQuestions";
 import EditableQuestion from "./EditableQuestion";
+import EmptyStage from "./EmptyStage";
 
-export default function QuestionList({ gameId }) {
-  const { questions, isLoadingQuestions, error } = useGetQuestions(gameId);
-
-  if (isLoadingQuestions) return <div className="text-white">Loading questions...</div>;
-  if (error) return <div className="text-red-500">Error loading questions</div>;
-
-  if (!questions?.length) return null;
-
+export default function QuestionList({ questions }) {
   return (
-    <section className="flex flex-col items-center w-full bg-purple-900/50 border-2 border-purple-500 rounded-2xl px-4 py-4 gap-4 transform transition-all duration-300 hover:scale-[1.01]">
-      <h2 className="font-bold text-lg md:text-xl uppercase text-center text-purple-200">
-        Existing Questions
-      </h2>
-      <div className="w-full space-y-2">
-        {questions.map((q, i) => (
-          <EditableQuestion key={q.id} question={q} index={i} />
-        ))}
+    <section aria-labelledby="rundown" className="flex flex-col gap-5">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <h2 id="rundown" className="font-display text-3xl">
+          Rundown
+        </h2>
+        {questions.length > 0 && (
+          <p className="text-label text-muted">Open a question to edit it</p>
+        )}
       </div>
+      {questions.length > 0 ? (
+        <ol className="flex flex-col gap-2.5">
+          {questions.map((question, i) => (
+            <li key={question.id}>
+              <EditableQuestion question={question} number={i + 1} />
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <EmptyStage>No questions yet. Write the first one below.</EmptyStage>
+      )}
     </section>
   );
 }

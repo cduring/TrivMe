@@ -1,119 +1,90 @@
-import { useState } from "react";
-import { HiEye, HiEyeSlash } from "react-icons/hi2";
+import { HiXMark } from "react-icons/hi2";
+import { ANSWER_LETTERS } from "../utils/constants";
+import { replaceAt } from "../utils/questions";
+import CueCard from "./CueCard";
+import { Select, Textarea } from "./Input";
+import LetterBadge from "./LetterBadge";
+import { PointsInput } from "./PointsStepper";
 
-export default function QuestionItem({ question, index, onChange, onDelete }) {
-  const [visible, setVisible] = useState(true);
-
-  const handleChange = (field, value) => {
-    onChange(index, { ...question, [field]: value });
-  };
-
-  if (!visible)
-    return (
-      <div className="bg-purple-600 border-2 border-purple-500 rounded-xl p-4 space-y-4">
-        <div className="flex justify-between items-center">
-          <h3 className="font-bold text-lg text-purple-50">
-            Question {index + 1}
-          </h3>
-          <button
-            className="cursor-pointer"
-            onClick={() => setVisible((s) => !s)}
-          >
-            <HiEyeSlash size={20} />
-          </button>
-        </div>
-        <h5>{question.text != "" ? question.text : "..."}</h5>
-      </div>
-    );
+// A new question that hasn't been saved yet
+export default function QuestionItem({ question, number, onChange, onDelete }) {
+  function handleChange(field, value) {
+    onChange({ ...question, [field]: value });
+  }
 
   return (
-    <div className="bg-purple-600 border-2 border-purple-500 rounded-xl p-4 space-y-4">
-      <div className="flex justify-between items-center">
-        <h3 className="font-bold text-lg text-purple-50">
-          Question {index + 1}
-        </h3>
-        <div className="flex items-center justify-end gap-2">
-          <button
-            className="cursor-pointer"
-            onClick={() => setVisible((s) => !s)}
-          >
-            <HiEye size={20} />
-          </button>
-          <button
-            onClick={() => onDelete(index)}
-            className="bg-red-600 hover:bg-red-700 text-white rounded-lg px-3 py-1 text-sm font-semibold transition-colors cursor-pointer"
-          >
-            Delete
-          </button>
-        </div>
+    <CueCard
+      as="section"
+      aria-label={`New question ${number}`}
+      className="flex flex-col gap-3.5 p-4 shadow-none! md:p-5.5"
+    >
+      <div className="flex items-center justify-between">
+        <h3 className="font-display text-base">New question {number}</h3>
+        <button
+          type="button"
+          aria-label={`Remove new question ${number}`}
+          onClick={onDelete}
+          className="flex size-11 cursor-pointer items-center justify-center rounded-field text-buzzer-dark hover:bg-cue-well"
+        >
+          <HiXMark className="size-5" />
+        </button>
       </div>
-
-      <div className="flex flex-col gap-2">
-        <label className="text-purple-100 font-semibold uppercase text-sm">
-          Question Text
-        </label>
-        <textarea
-          type="text"
-          placeholder="Enter your question here..."
-          value={question.text}
-          onChange={(e) => handleChange("text", e.target.value)}
-          className="w-full px-3 py-2 rounded-lg bg-purple-700 text-purple-50 placeholder:text-purple-300 border border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-400"
-        />
-      </div>
-
-      <div className="space-y-2">
-        <label className="text-purple-100 font-semibold uppercase text-sm">
-          Answer Options
-        </label>
-        {question.options.map((opt, i) => (
-          <div key={i} className="flex items-center gap-2">
-            <span className="text-purple-200 font-medium w-8">{i + 1}.</span>
+      <Textarea
+        aria-label="Question"
+        rows={2}
+        placeholder="Type your question"
+        value={question.text}
+        onChange={(e) => handleChange("text", e.target.value)}
+        className="border-cue-edge!"
+      />
+      <div className="grid gap-2.5 sm:grid-cols-2">
+        {question.options.map((option, i) => (
+          <label
+            key={i}
+            className="flex min-w-0 items-center gap-2.5 rounded-field border-2 border-cue-edge bg-white px-2.5 py-1 outline-offset-2 outline-ink has-focus-visible:outline-3"
+          >
+            <LetterBadge letter={ANSWER_LETTERS[i]} tone="blank" size="sm" />
             <input
-              type="text"
-              placeholder={`Option ${i + 1}`}
-              value={opt}
-              onChange={(e) => {
-                const newOptions = [...question.options];
-                newOptions[i] = e.target.value;
-                handleChange("options", newOptions);
-              }}
-              className="flex-1 px-3 py-2 rounded-lg bg-purple-700 text-purple-50 placeholder:text-purple-300 border border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-400"
+              aria-label={`Answer ${ANSWER_LETTERS[i]}`}
+              placeholder={`Answer ${ANSWER_LETTERS[i]}`}
+              value={option}
+              onChange={(e) =>
+                handleChange("options", replaceAt(question.options, i, e.target.value))
+              }
+              className="h-10 w-full min-w-0 bg-transparent text-base outline-none placeholder:text-cue-placeholder"
             />
-          </div>
+          </label>
         ))}
       </div>
-
-      <div className="flex flex-col gap-2">
-        <label className="text-purple-100 font-semibold uppercase text-sm">
-          Correct Answer
+      <div className="flex flex-wrap items-center gap-4 text-sm font-extrabold">
+        <label className="flex items-center gap-2">
+          Correct answer
+          <Select
+            value={question.answer ?? ""}
+            onChange={(e) =>
+              handleChange(
+                "answer",
+                e.target.value === "" ? null : Number(e.target.value)
+              )
+            }
+            className="w-33"
+          >
+            <option value="">Choose…</option>
+            {question.options.map((_, i) => (
+              <option key={i} value={i}>
+                {ANSWER_LETTERS[i]}
+              </option>
+            ))}
+          </Select>
         </label>
-        <select
-          value={question.answer}
-          onChange={(e) => handleChange("answer", parseInt(e.target.value))}
-          className="w-full px-3 py-2 rounded-lg bg-purple-700 text-purple-50 border border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-400"
-        >
-          {question.options.map((opt, i) => (
-            <option key={i} value={i} className="bg-purple-700">
-              Option {i + 1}: {opt || `Answer ${i + 1}`}
-            </option>
-          ))}
-        </select>
-      </div>
-
-      <div className="flex flex-col gap-2">
-        <label className="text-purple-100 font-semibold uppercase text-sm">
+        <label className="flex items-center gap-2">
           Points
+          <PointsInput
+            value={question.points}
+            onChange={(points) => handleChange("points", points)}
+          />
         </label>
-        <input
-          type="number"
-          placeholder="Points"
-          value={question.points}
-          onChange={(e) =>
-            handleChange("points", parseInt(e.target.value) || 0)
-          }
-          className="w-24 px-3 py-2 rounded-lg bg-purple-700 text-purple-50 placeholder:text-purple-300 border border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-400"
-        />
       </div>
-    </div>
+    </CueCard>
   );
 }

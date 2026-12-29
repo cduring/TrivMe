@@ -1,9 +1,16 @@
-import { cloneElement, createContext, useContext, useState } from "react";
+import {
+  cloneElement,
+  createContext,
+  useContext,
+  useEffect,
+  useId,
+  useState,
+} from "react";
 import { createPortal } from "react-dom";
 import { HiXMark } from "react-icons/hi2";
 import { useOutsideClick } from "../hooks/useOutsideClick";
 
-export const ModalContext = createContext();
+const ModalContext = createContext();
 
 function Modal({ children }) {
   const [openName, setOpenName] = useState("");
@@ -25,24 +32,45 @@ function Open({ children, opens: opensWindowName }) {
 }
 
 function Window({ children, name }) {
-  const { openName, close } = useContext(ModalContext);
+  const { openName, close, open } = useContext(ModalContext);
   const ref = useOutsideClick(close);
+  const titleId = useId();
+  const isOpen = name === openName;
 
-  if (name !== openName) return null;
+  useEffect(
+    function () {
+      if (!isOpen) return;
+
+      function handleKeyDown(e) {
+        if (e.key === "Escape") open("");
+      }
+
+      document.addEventListener("keydown", handleKeyDown);
+      return () => document.removeEventListener("keydown", handleKeyDown);
+    },
+    [isOpen, open]
+  );
+
+  if (!isOpen) return null;
 
   return createPortal(
-    <div className="fixed top-0 left-0 w-full h-screen bg-black/50 backdrop-blur-sm z-[1000] transition-all duration-500">
+    <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-scrim p-5 font-sans text-cue backdrop-blur-xs">
       <div
         ref={ref}
-        className="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-slate-800 rounded-lg shadow-2xl p-8 transition-all duration-500"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        className="relative max-h-full w-full max-w-160 overflow-y-auto rounded-panel bg-stage px-6 pt-6 pb-8 shadow-dialog md:px-10 md:pb-10"
       >
         <button
+          type="button"
+          aria-label="Close"
           onClick={close}
-          className="absolute top-3 right-5 bg-none border-none p-1 rounded-sm translate-x-2 transition-all duration-200 hover:bg-gray-100 cursor-pointer"
+          className="absolute top-4 right-4 z-10 flex size-11 cursor-pointer items-center justify-center rounded-field bg-backstage text-soft hover:text-white"
         >
-          <HiXMark className="w-6 h-6 text-gray-500" />
+          <HiXMark className="size-5" />
         </button>
-        <div>{cloneElement(children, { onCloseModal: close })}</div>
+        {cloneElement(children, { onCloseModal: close, titleId })}
       </div>
     </div>,
     document.body
