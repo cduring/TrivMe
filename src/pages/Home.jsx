@@ -12,6 +12,7 @@ import JoinPanel from "../components/JoinPanel";
 import Kicker from "../components/Kicker";
 import Marquee from "../components/Marquee";
 import QuestionCountInput from "../components/QuestionCountInput";
+import TopicField from "../components/TopicField";
 import { useAuth } from "../contexts/AuthContext";
 import { useGetGames } from "../hooks/useGame";
 import { useWriteShow } from "../hooks/useWriteShow";
@@ -206,21 +207,13 @@ function QuickWriteForm() {
       onSubmit={handleSubmit}
       className="flex -rotate-[0.6deg] flex-col gap-3.5 p-5"
     >
-      <label
-        htmlFor="topic"
-        className="font-display text-tiny tracking-sign text-cue-label"
-      >
-        HOST'S CUE CARD
-      </label>
-      <textarea
+      <TopicField
         id="topic"
         rows={2}
-        required
         value={prompt}
+        onChange={setPrompt}
         disabled={isWriting}
-        onChange={(e) => setPrompt(e.target.value)}
-        placeholder="A quiz on the fifth Harry Potter book, focused on the Department of Mysteries"
-        className="w-full resize-none border-b-2 max-sm:min-h-22 border-dashed border-cue-edge bg-transparent pb-2.5 text-lg leading-snug outline-none placeholder:text-cue-placeholder focus:border-ink"
+        className="pb-2.5 text-lg max-sm:min-h-22"
       />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-4 text-label font-semibold">
