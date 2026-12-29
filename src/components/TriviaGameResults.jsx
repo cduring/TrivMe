@@ -3,6 +3,7 @@ import { ANSWER_LETTERS } from "../utils/constants";
 import { getRank, toOrdinal } from "../utils/standings";
 import Avatar from "./Avatar";
 import Button from "./Button";
+import EndGameEarly from "./EndGameEarly";
 import LetterBadge from "./LetterBadge";
 import PlayerName from "./PlayerName";
 import Tag from "./Tag";
@@ -18,6 +19,7 @@ export default function TriviaGameResults({
   isLastQuestion,
   isAdvancing,
   onNextQuestion,
+  onEndGame,
 }) {
   const roundAnswers = answers.filter(
     ({ questionId }) => questionId === question.id
@@ -29,17 +31,28 @@ export default function TriviaGameResults({
   if (currentPlayer && selectedAnswer === question.answer)
     scorerIds.add(currentPlayer.id);
 
+  // After the last question, "See the results" already ends the game
+  const canEndEarly = isHost && !isLastQuestion;
+
   const hostControls = (
-    <Button
-      variant="buzzer"
-      size="xxl"
-      className="shadow-buzzer-lg!"
-      disabled={isAdvancing}
-      onClick={onNextQuestion}
-    >
-      {isLastQuestion ? "See the results" : "Next question"}
-    </Button>
+    <>
+      <Button
+        variant="buzzer"
+        size="xxl"
+        className="shadow-buzzer-lg!"
+        disabled={isAdvancing}
+        onClick={onNextQuestion}
+      >
+        {isLastQuestion ? "See the results" : "Next question"}
+      </Button>
+      {canEndEarly && (
+        <EndGameEarly onEndGame={onEndGame} disabled={isAdvancing} />
+      )}
+    </>
   );
+  const hostText = canEndEarly
+    ? "Only the host sees these buttons. Everyone else waits for you."
+    : "Only the host sees this button. Everyone else waits for it.";
   const waitingText = isLastQuestion
     ? "Waiting for the host to show the final results."
     : "Waiting for the host to start the next question.";
@@ -62,13 +75,12 @@ export default function TriviaGameResults({
               currentPlayer={currentPlayer}
               scorerIds={scorerIds}
               points={question.points}
+              hasExtraButton={canEndEarly}
             />
             <div className="mt-auto flex flex-col gap-3.5 pt-4">
               {isHost && hostControls}
               <p className="text-center text-label text-muted">
-                {isHost
-                  ? "Only the host sees this button. Everyone else waits for it."
-                  : waitingText}
+                {isHost ? hostText : waitingText}
               </p>
             </div>
           </div>
@@ -137,7 +149,13 @@ function AnswerReveal({ question, scorerCount, playerCount }) {
   );
 }
 
-function RoundList({ players, currentPlayer, scorerIds, points }) {
+function RoundList({
+  players,
+  currentPlayer,
+  scorerIds,
+  points,
+  hasExtraButton,
+}) {
   // You first, then by name, so rows stay put while scores come in
   const rows = [...players].sort(
     (a, b) =>
@@ -150,8 +168,14 @@ function RoundList({ players, currentPlayer, scorerIds, points }) {
       <h2 id="this-round" className="mb-1 font-display text-[1.625rem] leading-tight">
         This round
       </h2>
-      {/* Long lists scroll, so the host's button stays on screen */}
-      <ul className="flex max-h-[max(10rem,calc(100dvh-26rem))] flex-col gap-3 overflow-y-auto">
+      {/* Long lists scroll, so the host's buttons stay on screen */}
+      <ul
+        className={`flex flex-col gap-3 overflow-y-auto ${
+          hasExtraButton
+            ? "max-h-[max(10rem,calc(100dvh-30rem))]"
+            : "max-h-[max(10rem,calc(100dvh-26rem))]"
+        }`}
+      >
         {rows.map(({ id, nickname }) => {
           const isYou = id === currentPlayer?.id;
           const isCorrect = scorerIds.has(id);

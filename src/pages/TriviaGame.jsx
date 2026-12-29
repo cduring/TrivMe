@@ -37,6 +37,15 @@ export default function TriviaGame({ game, session }) {
   const isHost = isHosting(session.id);
   const duration = session.questionDuration || DEFAULT_QUESTION_DURATION;
 
+  const handleEndGame = () => {
+    updateSession({
+      id: session.id,
+      updates: {
+        status: "finished",
+      },
+    });
+  };
+
   const handleNextQuestion = () => {
     if (!questions) return;
     
@@ -57,13 +66,7 @@ export default function TriviaGame({ game, session }) {
         },
       });
     } else {
-      // End game
-      updateSession({
-        id: session.id,
-        updates: {
-          status: "finished",
-        },
-      });
+      handleEndGame();
     }
   };
 
@@ -162,6 +165,7 @@ export default function TriviaGame({ game, session }) {
           isLastQuestion={isLastQuestion}
           isAdvancing={isUpdating}
           onNextQuestion={handleNextQuestion}
+          onEndGame={handleEndGame}
         />
       ) : (
         <TriviaQuestionDisplay

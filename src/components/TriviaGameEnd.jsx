@@ -32,6 +32,13 @@ export default function TriviaGameEnd({ game, session }) {
     (a, b) => b.score - a.score || a.nickname.localeCompare(b.nickname)
   );
 
+  // The session keeps its last question, so a game ended early only counts
+  // the questions that were played
+  const lastPlayedIndex =
+    questions?.findIndex(({ id }) => id === session.currentQuestionId) ?? -1;
+  const playedCount =
+    lastPlayedIndex === -1 ? questions?.length : lastPlayedIndex + 1;
+
   return (
     <div className="mx-auto flex w-full max-w-340 flex-1 flex-col gap-8">
       <GameHeader>
@@ -46,7 +53,7 @@ export default function TriviaGameEnd({ game, session }) {
             players={sortedPlayers}
             currentPlayer={currentPlayer}
             answers={answers}
-            questionCount={questions?.length}
+            questionCount={playedCount}
           />
           <div className="mt-auto flex flex-col gap-3 pt-4">
             {isHosting(sessionId) ? (
