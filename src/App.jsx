@@ -4,6 +4,7 @@ import Home from "./pages/Home";
 import Login from "./pages/Login";
 import Join from "./pages/Join";
 import GameController from "./pages/GameController";
+import PageNotFound from "./pages/PageNotFound";
 import CreateController from "./pages/CreateController";
 import QuestionBuilder from "./pages/QuestionBuilder";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -35,6 +36,7 @@ function App() {
                 <Route path="/game/:sessionCode" element={<GameController />} />
                 <Route path="/create" element={<CreateController />} />
                 <Route path="/create/:gameId" element={<QuestionBuilder />} />
+                <Route path="*" element={<PageNotFound />} />
               </Route>
             </Routes>
           </BrowserRouter>
