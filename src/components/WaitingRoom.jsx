@@ -1,27 +1,37 @@
+import { useEffect } from "react";
 import { HiOutlineClipboard } from "react-icons/hi2";
-import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import { usePlayerContext } from "../contexts/PlayerContext";
-import { useDeletePlayer, useGetPlayers } from "../hooks/usePlayer";
-import { useDeleteSession, useUpdateSession } from "../hooks/useSession";
+import { useGetPlayers } from "../hooks/usePlayer";
+import { useUpdateSession } from "../hooks/useSession";
 import Spinner from "../pages/Spinner";
 import { isHosting } from "../utils/session";
 import Avatar from "./Avatar";
 import Button from "./Button";
 import CodeTiles from "./CodeTiles";
-import ConfirmAction from "./ConfirmAction";
 import EditName from "./EditName";
+import EndSession from "./EndSession";
 import Error from "./Error";
 import GameHeader from "./GameHeader";
 import Kicker from "./Kicker";
+import LeaveGame from "./LeaveGame";
 import Marquee from "./Marquee";
-import Modal from "./Modal";
 import Tag from "./Tag";
 
 export default function WaitingRoom({ game, gameSession }) {
   const { sessionCode, id: sessionId } = gameSession;
-  const { currentPlayer } = usePlayerContext();
+  const { currentPlayer, setCurrentPlayer } = usePlayerContext();
   const { players, isLoadingPlayers } = useGetPlayers(sessionId);
+
+  // "Play again" zeroes the saved scores, but not the copy each browser keeps
+  // and adds points to. A lobby is always a fresh game, so clear it here.
+  useEffect(
+    function () {
+      if (currentPlayer?.score)
+        setCurrentPlayer({ ...currentPlayer, score: 0 });
+    },
+    [currentPlayer, setCurrentPlayer]
+  );
 
   if (isLoadingPlayers) return <Spinner />;
   if (!players) return <Error message="We couldn't load the contestants." />;
@@ -32,9 +42,18 @@ export default function WaitingRoom({ game, gameSession }) {
     <div className="mx-auto flex w-full max-w-340 flex-1 flex-col gap-8">
       <GameHeader badge="LOBBY">
         {isHost ? (
-          <EndSession sessionId={sessionId} />
+          <EndSession
+            sessionId={sessionId}
+            label="End session"
+            kicker="Closing the lobby"
+            description="Everyone gets sent out and the code stops working. Your show is still saved."
+            cancelLabel="Keep it open"
+          />
         ) : (
-          <LeaveGame player={currentPlayer} sessionId={sessionId} />
+          <LeaveGame
+            sessionId={sessionId}
+            description="You can come back with the same code while the lobby is open."
+          />
         )}
       </GameHeader>
       <div className="flex flex-1 flex-col gap-9 lg:flex-row lg:gap-11">
@@ -176,61 +195,5 @@ function WaitForHost() {
         Hang tight. The show begins when the host starts it.
       </p>
     </div>
-  );
-}
-
-function EndSession({ sessionId }) {
-  const { deleteSession, isDeleting } = useDeleteSession();
-  const navigate = useNavigate();
-
-  return (
-    <Modal>
-      <Modal.Open opens="end-session">
-        <Button variant="danger" disabled={isDeleting}>
-          End session
-        </Button>
-      </Modal.Open>
-      <Modal.Window name="end-session">
-        <ConfirmAction
-          kicker="Closing the lobby"
-          title="End this session?"
-          description="Everyone gets sent out and the code stops working. Your show is still saved."
-          confirmLabel="End session"
-          cancelLabel="Keep it open"
-          onAction={() =>
-            deleteSession(sessionId, { onSuccess: () => navigate("/") })
-          }
-        />
-      </Modal.Window>
-    </Modal>
-  );
-}
-
-function LeaveGame({ player, sessionId }) {
-  const { deletePlayer } = useDeletePlayer(sessionId);
-  const navigate = useNavigate();
-
-  // Leave the page first. While it's open, a missing player is joined again.
-  function handleLeave() {
-    navigate("/");
-    if (player) deletePlayer(player.id);
-  }
-
-  return (
-    <Modal>
-      <Modal.Open opens="leave-game">
-        <Button variant="danger">Leave game</Button>
-      </Modal.Open>
-      <Modal.Window name="leave-game">
-        <ConfirmAction
-          kicker="Leaving so soon?"
-          title="Leave this game?"
-          description="You can come back with the same code while the lobby is open."
-          confirmLabel="Leave game"
-          cancelLabel="Stay"
-          onAction={handleLeave}
-        />
-      </Modal.Window>
-    </Modal>
   );
 }

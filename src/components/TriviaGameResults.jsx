@@ -4,6 +4,7 @@ import { getRank, toOrdinal } from "../utils/standings";
 import Avatar from "./Avatar";
 import Button from "./Button";
 import LetterBadge from "./LetterBadge";
+import PlayerName from "./PlayerName";
 import Tag from "./Tag";
 
 // Wide screens show the whole round. Phones show how you did.
@@ -163,10 +164,7 @@ function RoundList({ players, currentPlayer, scorerIds, points }) {
               }`}
             >
               <Avatar name={nickname} />
-              <span className="min-w-0 flex-1 truncate text-lead font-extrabold">
-                {nickname}
-                {isYou && " (you)"}
-              </span>
+              <PlayerName name={nickname} isYou={isYou} />
               <Tag tone={isCorrect ? "correct" : "missed"}>
                 {isCorrect ? "CORRECT" : "MISSED"}
               </Tag>
