@@ -62,6 +62,27 @@ export async function updateGame(id, details) {
   return data;
 }
 
+export async function deleteGame(id) {
+  const { data, error } = await supabase
+    .from("games")
+    .delete()
+    .eq("id", id)
+    .select()
+    .single();
+
+  if (error) {
+    console.error(error);
+    // PGRST116: no row was deleted, so the database rules blocked it
+    throw new Error(
+      error.code === "PGRST116"
+        ? "This show couldn't be deleted. You may not have permission to delete it."
+        : error.message || "Show could not be deleted!"
+    );
+  }
+
+  return data;
+}
+
 export async function generateGame(prompt) {
   const { data, error } = await supabase.functions.invoke("generate", {
     body: { text: prompt },

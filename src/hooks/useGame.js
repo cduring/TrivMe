@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   createGame as createGameApi,
+  deleteGame as deleteGameApi,
   generateGame as generateGameApi,
   getGame,
   getGames,
@@ -51,6 +52,30 @@ export function useUpdateGame() {
   });
 
   return { updateGame, isUpdatingGame };
+}
+
+export function useDeleteGame() {
+  const queryClient = useQueryClient();
+
+  const { mutate: deleteGame, isPending: isDeletingGame } = useMutation({
+    mutationFn: deleteGameApi,
+    onSuccess: (_, id) => {
+      // Removed right away, so the home page doesn't briefly list it
+      queryClient.setQueryData(["games"], (games) =>
+        games?.filter((game) => game.id !== id)
+      );
+      queryClient.invalidateQueries({ queryKey: ["games"] });
+      // Not refetched, because the edit page is still open and the show is gone
+      queryClient.invalidateQueries({
+        queryKey: ["game", String(id)],
+        refetchType: "none",
+      });
+      toast.success("Show deleted!");
+    },
+    onError: (err) => toast.error(err.message),
+  });
+
+  return { deleteGame, isDeletingGame };
 }
 
 export function useGetGame(id, options = {}) {

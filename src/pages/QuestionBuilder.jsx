@@ -1,6 +1,7 @@
 import { Link, useParams } from "react-router-dom";
 import Button from "../components/Button";
 import ConfirmStart from "../components/ConfirmStart";
+import DeleteGame from "../components/DeleteGame";
 import EditDetails from "../components/EditDetails";
 import Error from "../components/Error";
 import Kicker from "../components/Kicker";
@@ -101,9 +102,12 @@ function ShowHeader({ game, questions, isOwner }) {
             </Button>
           </Modal.Open>
           {isOwner && (
-            <Modal.Open opens="edit-details">
-              <Button variant="outline">Edit title and details</Button>
-            </Modal.Open>
+            <>
+              <Modal.Open opens="edit-details">
+                <Button variant="outline">Edit title and details</Button>
+              </Modal.Open>
+              <DeleteGame game={game} />
+            </>
           )}
         </div>
         <Modal.Window name="start-game">
