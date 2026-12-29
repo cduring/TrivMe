@@ -15,7 +15,8 @@ A modern, interactive trivia game platform built with React and Supabase. Create
 
 - **Frontend**: React 19, Vite
 - **Styling**: Tailwind CSS
-- **Backend**: Supabase (Database, Auth, Real-time)
+- **Backend**: Supabase (Database, Auth, Real-time, Edge Functions)
+- **AI**: Google Gemini
 - **State Management**: TanStack Query (React Query)
 - **Forms**: React Hook Form
 - **Routing**: React Router v6
@@ -168,6 +169,18 @@ src/
 2. Set up your database tables (see Database Setup section)
 3. Configure authentication settings
 4. Update your environment variables
+
+### AI Show Writing
+
+The `generate` Edge Function writes shows with Gemini. It keeps the API key out of the browser and only accepts logged-in users. Its code is in `supabase/functions/generate/index.ts`.
+
+To set it up in the Supabase dashboard:
+
+1. Under **Edge Functions > Secrets**, add `GEMINI_API_KEY`
+2. Create an Edge Function named `generate`
+3. Paste in the contents of `index.ts` and deploy
+
+Changes to the file only go live once you deploy them again. Local development uses the same deployed function.
 
 ### Tailwind CSS
 
