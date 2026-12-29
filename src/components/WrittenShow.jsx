@@ -1,4 +1,5 @@
 import { useStartGame } from "../hooks/useStartGame";
+import { countLabel } from "../utils/questions";
 import BulbRow from "./BulbRow";
 import Button from "./Button";
 
@@ -52,7 +53,9 @@ export default function WrittenShow({ show, isWriting }) {
         <h2 id="written-show" className="font-display text-xl text-spotlight">
           Your show is written
         </h2>
-        <span className="text-sm text-muted">{countQuestions(questions.length)}</span>
+        <span className="text-sm text-muted">
+          {countLabel(questions.length)}
+        </span>
       </div>
       <p className="text-lead leading-snug font-extrabold break-words">{title}</p>
       <ol className="flex flex-col gap-3.5">
@@ -64,7 +67,7 @@ export default function WrittenShow({ show, isWriting }) {
       </ol>
       {hiddenCount > 0 && (
         <p className="text-center text-sm text-muted">
-          + {countQuestions(hiddenCount, "more ")}
+          + {hiddenCount} more {hiddenCount === 1 ? "question" : "questions"}
         </p>
       )}
       <div className="flex flex-wrap justify-end gap-2.5 border-t border-line-soft pt-4">
@@ -95,8 +98,4 @@ function QuestionRow({ as = "div", number, children }) {
       </span>
     </Element>
   );
-}
-
-function countQuestions(count, qualifier = "") {
-  return `${count} ${qualifier}${count === 1 ? "question" : "questions"}`;
 }

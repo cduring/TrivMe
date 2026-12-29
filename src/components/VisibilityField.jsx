@@ -10,7 +10,7 @@ export default function VisibilityField({ isPrivate, onChange, disabled }) {
 
   return (
     <fieldset disabled={disabled} className="disabled:opacity-60">
-      <legend className="mb-2 text-sm font-extrabold">Who can find it</legend>
+      <legend className="mb-2 text-sm font-extrabold">Who can host it</legend>
       <div className="flex flex-wrap gap-2.5">
         {options.map((option) => (
           <label

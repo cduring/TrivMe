@@ -1,6 +1,6 @@
 import Button from "./Button";
 import Modal from "./Modal";
-import ConfirmAction from "./ConfirmAction";
+import ConfirmStart from "./ConfirmStart";
 import { useStartGame } from "../hooks/useStartGame";
 import { useAuth } from "../contexts/AuthContext";
 
@@ -43,13 +43,10 @@ export default function GameItemV2({ game }) {
       </article>
 
       <Modal.Window name={`start-game-${gameId}`}>
-        <ConfirmAction
-          kicker="Ready to play?"
+        <ConfirmStart
           title={title}
-          description="Starting opens a lobby with a code you can share. Nobody plays until you start the show."
-          confirmLabel="Open the lobby"
-          disabled={isStartingGame}
-          onAction={() => startGame(gameId)}
+          isStarting={isStartingGame}
+          onStart={() => startGame(gameId)}
         />
       </Modal.Window>
     </Modal>
