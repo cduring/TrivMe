@@ -10,6 +10,7 @@ import TriviaGameResults from "../components/TriviaGameResults";
 import TriviaReady from "../components/TriviaReady";
 import TriviaRoundHeader from "../components/TriviaRoundHeader";
 import { useUpdatePlayer, useGetPlayers } from "../hooks/usePlayer";
+import { DEFAULT_QUESTION_DURATION } from "../utils/constants";
 import { loadPick, savePick } from "../utils/savedPick";
 import { isHosting } from "../utils/session";
 
@@ -34,8 +35,7 @@ export default function TriviaGame({ game, session }) {
   const questionIndex = currentQuestionId ? questions?.findIndex((q) => q.id === currentQuestionId) : null;
   const isLastQuestion = questions ? questionIndex === questions.length - 1 : false;
   const isHost = isHosting(session.id);
-  // Default 20s duration if not specified
-  const duration = session.questionDuration || 20;
+  const duration = session.questionDuration || DEFAULT_QUESTION_DURATION;
 
   const handleNextQuestion = () => {
     if (!questions) return;

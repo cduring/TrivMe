@@ -5,6 +5,7 @@ import { usePlayerContext } from "../contexts/PlayerContext";
 import { useGetPlayers } from "../hooks/usePlayer";
 import { useUpdateSession } from "../hooks/useSession";
 import Spinner from "../pages/Spinner";
+import { DEFAULT_QUESTION_DURATION } from "../utils/constants";
 import { isHosting } from "../utils/session";
 import Avatar from "./Avatar";
 import Button from "./Button";
@@ -16,6 +17,7 @@ import GameHeader from "./GameHeader";
 import Kicker from "./Kicker";
 import LeaveGame from "./LeaveGame";
 import Marquee from "./Marquee";
+import QuestionDurationField from "./QuestionDurationField";
 import Tag from "./Tag";
 
 export default function WaitingRoom({ game, gameSession }) {
@@ -37,6 +39,7 @@ export default function WaitingRoom({ game, gameSession }) {
   if (!players) return <Error message="We couldn't load the contestants." />;
 
   const isHost = isHosting(sessionId);
+  const duration = gameSession.questionDuration || DEFAULT_QUESTION_DURATION;
 
   return (
     <div className="mx-auto flex w-full max-w-340 flex-1 flex-col gap-8">
@@ -65,7 +68,17 @@ export default function WaitingRoom({ game, gameSession }) {
             sessionId={sessionId}
           />
           <div className="mt-auto flex flex-col gap-3.5 pt-4">
-            {isHost ? <StartShow sessionId={sessionId} /> : <WaitForHost />}
+            {isHost ? (
+              <>
+                <QuestionDurationField
+                  sessionId={sessionId}
+                  duration={duration}
+                />
+                <StartShow sessionId={sessionId} />
+              </>
+            ) : (
+              <WaitForHost duration={duration} />
+            )}
           </div>
         </div>
       </div>
@@ -187,12 +200,15 @@ function StartShow({ sessionId }) {
   );
 }
 
-function WaitForHost() {
+function WaitForHost({ duration }) {
   return (
     <div className="flex flex-col gap-1.5 rounded-card bg-stage px-5 py-6 text-center">
       <p className="font-display text-xl text-spotlight">You're in!</p>
       <p className="text-label text-soft">
         Hang tight. The show begins when the host starts it.
+      </p>
+      <p className="text-label font-extrabold text-cue">
+        {duration} seconds per question
       </p>
     </div>
   );

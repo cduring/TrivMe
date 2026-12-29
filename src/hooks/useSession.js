@@ -57,12 +57,20 @@ export function useGetSession(sessionCode) {
 }
 
 export function useUpdateSession() {
-  const { mutate: updateSession, isPending: isUpdating } = useMutation({
+  const queryClient = useQueryClient();
+
+  const {
+    mutate: updateSession,
+    isPending: isUpdating,
+    variables,
+  } = useMutation({
     mutationFn: ({ id, updates }) => updateSessionApi(id, updates),
+    // Returned, so it stays pending until the page has the new values
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["session"] }),
     onError: (err) => toast.error(err.message),
   });
 
-  return { isUpdating, updateSession };
+  return { isUpdating, updateSession, variables };
 }
 
 export function useDeleteSession() {
