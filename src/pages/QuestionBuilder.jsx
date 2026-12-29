@@ -1,6 +1,7 @@
 import { Link, useParams } from "react-router-dom";
 import Button from "../components/Button";
 import ConfirmStart from "../components/ConfirmStart";
+import EditDetails from "../components/EditDetails";
 import Error from "../components/Error";
 import Kicker from "../components/Kicker";
 import Marquee from "../components/Marquee";
@@ -48,7 +49,11 @@ export default function QuestionBuilder() {
       >
         ← Back to my shows
       </Link>
-      <ShowHeader game={game} questions={questions} />
+      <ShowHeader
+        game={game}
+        questions={questions}
+        isOwner={game.ownerId === user.id}
+      />
       <QuestionList questions={questions} />
       <NewQuestions
         gameId={gameId}
@@ -59,7 +64,7 @@ export default function QuestionBuilder() {
   );
 }
 
-function ShowHeader({ game, questions }) {
+function ShowHeader({ game, questions, isOwner }) {
   const { startGame, isStartingGame } = useStartGame();
   const { id, title, description, gameType, isPrivate } = game;
   const totalPoints = questions.reduce((sum, { points }) => sum + points, 0);
@@ -85,21 +90,31 @@ function ShowHeader({ game, questions }) {
         </div>
       </div>
       <Modal>
-        <Modal.Open opens="start-game">
-          <Button
-            variant="buzzer"
-            size="xl"
-            disabled={questions.length === 0 || isStartingGame}
-          >
-            Play now
-          </Button>
-        </Modal.Open>
+        <div className="flex flex-col gap-3.5">
+          <Modal.Open opens="start-game">
+            <Button
+              variant="buzzer"
+              size="xl"
+              disabled={questions.length === 0 || isStartingGame}
+            >
+              Play now
+            </Button>
+          </Modal.Open>
+          {isOwner && (
+            <Modal.Open opens="edit-details">
+              <Button variant="outline">Edit title and details</Button>
+            </Modal.Open>
+          )}
+        </div>
         <Modal.Window name="start-game">
           <ConfirmStart
             title={title}
             isStarting={isStartingGame}
             onStart={() => startGame(id)}
           />
+        </Modal.Window>
+        <Modal.Window name="edit-details">
+          <EditDetails game={game} />
         </Modal.Window>
       </Modal>
     </Marquee>

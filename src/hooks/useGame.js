@@ -4,6 +4,7 @@ import {
   generateGame as generateGameApi,
   getGame,
   getGames,
+  updateGame as updateGameApi,
 } from "../services/apiGames";
 import toast from "react-hot-toast";
 
@@ -33,6 +34,23 @@ export function useCreateGame() {
   });
 
   return { isCreating, createGame };
+}
+
+export function useUpdateGame() {
+  const queryClient = useQueryClient();
+
+  const { mutate: updateGame, isPending: isUpdatingGame } = useMutation({
+    mutationFn: ({ id, details }) => updateGameApi(id, details),
+    onSuccess: async () => {
+      queryClient.invalidateQueries({ queryKey: ["games"] });
+      // Wait, so the page already shows the new details when the form closes
+      await queryClient.invalidateQueries({ queryKey: ["game"] });
+      toast.success("Show details saved!");
+    },
+    onError: (err) => toast.error(err.message),
+  });
+
+  return { updateGame, isUpdatingGame };
 }
 
 export function useGetGame(id, options = {}) {

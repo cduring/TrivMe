@@ -42,6 +42,27 @@ export async function getGames() {
   return games;
 }
 
+export async function updateGame(id, details) {
+  const { data, error } = await supabase
+    .from("games")
+    .update(details)
+    .eq("id", id)
+    .select()
+    .single();
+
+  if (error) {
+    console.error(error);
+    // PGRST116: no row was updated, so the database rules blocked it
+    throw new Error(
+      error.code === "PGRST116"
+        ? "This show couldn't be changed. You may not have permission to edit it."
+        : error.message || "Show could not be updated!"
+    );
+  }
+
+  return data;
+}
+
 export async function generateGame(prompt) {
   console.log(backendUrl);
   const res = await fetch(`${backendUrl}/generate`, {
