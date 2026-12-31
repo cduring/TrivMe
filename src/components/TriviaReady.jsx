@@ -10,7 +10,14 @@ const NUMBER_WORDS = [
 ];
 
 // Between the lobby and the first question
-export default function TriviaReady({ title, players, isHost, isStarting, onStart }) {
+export default function TriviaReady({
+  title,
+  players,
+  isHost,
+  isStarting,
+  onStart,
+  leaveButton,
+}) {
   const count = NUMBER_WORDS[players.length] ?? players.length;
   const headcount =
     players.length === 1
@@ -20,9 +27,10 @@ export default function TriviaReady({ title, players, isHost, isStarting, onStar
   return (
     <>
       <GameHeader>
-        <p className="min-w-0 text-lg font-extrabold break-words text-muted">
+        <p className="min-w-0 text-lg font-extrabold break-words text-muted max-sm:order-last">
           {title}
         </p>
+        {leaveButton}
       </GameHeader>
       <div className="flex flex-1 items-center justify-center px-3 py-8">
         <Marquee

@@ -13,6 +13,7 @@ export default function TriviaRoundHeader({
   duration,
   isRevealed,
   isEndedEarly,
+  leaveButton,
 }) {
   return (
     <>
@@ -28,13 +29,16 @@ export default function TriviaRoundHeader({
             </>
           }
         >
-          {isRevealed ? (
-            <Tag tone="live" className="rounded-md! px-3.5! py-2! text-base!">
-              {isEndedEarly ? "EVERYONE'S IN" : "TIME'S UP"}
-            </Tag>
-          ) : (
-            <TimerRing timeRemaining={timeRemaining} duration={duration} />
-          )}
+          <div className="flex items-center gap-6">
+            {isRevealed ? (
+              <Tag tone="live" className="rounded-md! px-3.5! py-2! text-base!">
+                {isEndedEarly ? "EVERYONE'S IN" : "TIME'S UP"}
+              </Tag>
+            ) : (
+              <TimerRing timeRemaining={timeRemaining} duration={duration} />
+            )}
+            {leaveButton}
+          </div>
         </GameHeader>
       </div>
 

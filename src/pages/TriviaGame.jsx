@@ -5,6 +5,7 @@ import { useUpdateSession } from "../hooks/useSession";
 import { useCreateAnswer, useGetAnswers } from "../hooks/useAnswers";
 import Spinner from "./Spinner";
 import Error from "../components/Error";
+import LeaveGame from "../components/LeaveGame";
 import TriviaQuestionDisplay from "../components/TriviaQuestionDisplay";
 import TriviaGameResults from "../components/TriviaGameResults";
 import TriviaReady from "../components/TriviaReady";
@@ -151,6 +152,15 @@ export default function TriviaGame({ game, session }) {
   if (isLoadingQuestions || isLoadingAnswers) return <Spinner />;
   if (!questions) return <Error message="We couldn't load the questions." />;
 
+  // The host runs the show, so they end the game instead of leaving it
+  const leaveButton = !isHost && (
+    <LeaveGame
+      sessionId={session.id}
+      description="You'll lose your score. You can come back with the same code, but you'll start from zero."
+      size="sm"
+    />
+  );
+
   if (!currentQuestion)
     return (
       <TriviaReady
@@ -159,6 +169,7 @@ export default function TriviaGame({ game, session }) {
         isHost={isHost}
         isStarting={isUpdating}
         onStart={handleNextQuestion}
+        leaveButton={leaveButton}
       />
     );
 
@@ -176,6 +187,7 @@ export default function TriviaGame({ game, session }) {
         duration={duration}
         isRevealed={showAnswers}
         isEndedEarly={isEndedEarly}
+        leaveButton={leaveButton}
       />
       {showAnswers ? (
         <TriviaGameResults
@@ -198,6 +210,10 @@ export default function TriviaGame({ game, session }) {
           isAnswerLocked={isAnswerLocked}
           onAnswerSelect={handleAnswerSelect}
         />
+      )}
+      {/* Wide screens have this in the header */}
+      {leaveButton && (
+        <div className="self-center lg:hidden">{leaveButton}</div>
       )}
     </div>
   );

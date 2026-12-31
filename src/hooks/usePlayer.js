@@ -40,6 +40,17 @@ export function useGetPlayers(sessionId) {
         console.log(`Update for players in session ${sessionId} received!`);
         queryClient.invalidateQueries({ queryKey: ["players", sessionId] });
       }
+    )
+    // Supabase doesn't send deletes to the filtered listener above, so this one
+    // hears about every session and picks out the players in this one
+    .on(
+      'postgres_changes',
+      { event: 'DELETE', schema: 'public', table: 'gamePlayers' },
+      ({ old: deleted }) => {
+        const players = queryClient.getQueryData(["players", sessionId]);
+        if (players?.some(({ id }) => id === deleted.id))
+          queryClient.invalidateQueries({ queryKey: ["players", sessionId] });
+      }
     ).subscribe();
 
     return () => supabase.removeChannel(channel);
