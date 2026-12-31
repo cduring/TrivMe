@@ -1,4 +1,4 @@
-import { useLayoutEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { usePlayerContext } from "../contexts/PlayerContext";
 import { useGetQuestions } from "../hooks/useQuestions";
 import { useUpdateSession } from "../hooks/useSession";
@@ -12,7 +12,7 @@ import TriviaRoundHeader from "../components/TriviaRoundHeader";
 import { useUpdatePlayer, useGetPlayers } from "../hooks/usePlayer";
 import { DEFAULT_QUESTION_DURATION } from "../utils/constants";
 import { loadPick, savePick } from "../utils/savedPick";
-import { isHosting } from "../utils/session";
+import { isHosting, isQuestionEndedEarly } from "../utils/session";
 
 export default function TriviaGame({ game, session }) {
   const { currentPlayer } = usePlayerContext();
@@ -36,6 +36,18 @@ export default function TriviaGame({ game, session }) {
   const isLastQuestion = questions ? questionIndex === questions.length - 1 : false;
   const isHost = isHosting(session.id);
   const duration = session.questionDuration || DEFAULT_QUESTION_DURATION;
+  const isEndedEarly = isQuestionEndedEarly(session);
+
+  const answeredIds = new Set(
+    gameAnswers
+      ?.filter(({ questionId }) => questionId === currentQuestionId)
+      .map(({ playerId }) => playerId)
+  );
+  const hasEveryoneAnswered =
+    players.length > 0 && players.every(({ id }) => answeredIds.has(id));
+  // Only the host's browser ends the question. The others follow the session.
+  const shouldEndQuestion =
+    isHost && hasEveryoneAnswered && !showAnswers && !isEndedEarly;
 
   const handleEndGame = () => {
     updateSession({
@@ -79,7 +91,7 @@ export default function TriviaGame({ game, session }) {
       const now = new Date().getTime();
       const startTime = new Date(session.currentQuestionStartTime).getTime();
       const elapsed = Math.floor((now - startTime) / 1000);
-      const remaining = Math.max(0, duration - elapsed);
+      const remaining = isEndedEarly ? 0 : Math.max(0, duration - elapsed);
       setTimeRemaining(remaining);
 
       if (remaining === 0 && !showAnswers) {
@@ -95,7 +107,17 @@ export default function TriviaGame({ game, session }) {
     calculateTimeRemaining();
     const interval = setInterval(calculateTimeRemaining, 1000);
     return () => clearInterval(interval);
-  }, [session.currentQuestionStartTime, duration, showAnswers]);
+  }, [session.currentQuestionStartTime, duration, showAnswers, isEndedEarly]);
+
+  // If this doesn't save, the clock still ends the question
+  useEffect(() => {
+    if (!shouldEndQuestion) return;
+
+    updateSession({
+      id: session.id,
+      updates: { currentQuestionEndedAt: new Date().toISOString() },
+    });
+  }, [shouldEndQuestion, session.id, updateSession]);
 
   const handleAnswerSelect = (answerIndex) => {
     if (!isAnswerLocked && timeRemaining > 0) {
@@ -153,6 +175,7 @@ export default function TriviaGame({ game, session }) {
         timeRemaining={timeRemaining}
         duration={duration}
         isRevealed={showAnswers}
+        isEndedEarly={isEndedEarly}
       />
       {showAnswers ? (
         <TriviaGameResults

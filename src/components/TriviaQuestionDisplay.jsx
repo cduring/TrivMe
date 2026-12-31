@@ -36,7 +36,7 @@ export default function TriviaQuestionDisplay({
       <div className="flex min-h-17 items-center justify-between gap-6 rounded-tile bg-stage px-7 max-lg:hidden">
         <p className="text-md text-soft">
           {isAnswerLocked
-            ? "Locked in. The answer shows when the clock runs out."
+            ? "Locked in. The answer shows when everyone's in or time runs out."
             : "Lock in an answer before the clock hits zero."}
         </p>
         <p className="shrink-0 font-display text-lg text-spotlight">
@@ -49,7 +49,7 @@ export default function TriviaQuestionDisplay({
           <div className="rounded-tile bg-spotlight p-4 text-studio">
             <p className="font-display text-xl">Locked in</p>
             <p className="text-label font-semibold">
-              The answer shows when the clock runs out.
+              The answer shows when everyone's in or time runs out.
             </p>
           </div>
         ) : (

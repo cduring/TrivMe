@@ -12,6 +12,7 @@ export default function TriviaRoundHeader({
   timeRemaining,
   duration,
   isRevealed,
+  isEndedEarly,
 }) {
   return (
     <>
@@ -29,7 +30,7 @@ export default function TriviaRoundHeader({
         >
           {isRevealed ? (
             <Tag tone="live" className="rounded-md! px-3.5! py-2! text-base!">
-              TIME'S UP
+              {isEndedEarly ? "EVERYONE'S IN" : "TIME'S UP"}
             </Tag>
           ) : (
             <TimerRing timeRemaining={timeRemaining} duration={duration} />
