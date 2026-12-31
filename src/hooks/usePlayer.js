@@ -63,7 +63,11 @@ export function useCreatePlayer(sessionId) {
   const queryClient = useQueryClient();
   const { setCurrentPlayer } = usePlayerContext();
 
-  const { mutate: createPlayer, isPending: isCreatingPlayer } = useMutation({
+  const {
+    mutate: createPlayer,
+    isPending: isCreatingPlayer,
+    error,
+  } = useMutation({
     mutationFn: createPlayerApi,
     onSuccess: (player) => {
       // Set in both React Query cache and context
@@ -74,7 +78,7 @@ export function useCreatePlayer(sessionId) {
     onError: (err) => toast.error(err.message),
   });
 
-  return { isCreatingPlayer, createPlayer };
+  return { isCreatingPlayer, createPlayer, error };
 }
 
 export function useDeletePlayer(sessionId) {

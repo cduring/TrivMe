@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import WaitingRoom from "../components/WaitingRoom";
 import TriviaGame from "./TriviaGame";
 import TriviaGameEnd from "../components/TriviaGameEnd";
@@ -16,7 +17,7 @@ function GameController() {
     isLoadingSession,
     error: sessionError,
   } = useGetSession(sessionCode);
-  const { createPlayer, isCreatingPlayer } = useCreatePlayer(session?.id);
+  const { createPlayer, error: joinError } = useCreatePlayer(session?.id);
   const {
     game,
     isLoadingGame,
@@ -25,18 +26,31 @@ function GameController() {
     enabled: !!session?.gameId,
   });
 
-  const { currentPlayer, clearPlayer } = usePlayerContext();
-  
+  const { currentPlayer } = usePlayerContext();
+  const sessionId = session?.id;
+  const hasJoined = !!sessionId && currentPlayer?.sessionId === sessionId;
+  const shouldJoin = !!sessionId && !!game && !hasJoined;
+
+  // On a timer, because in development React runs effects twice on mount. The
+  // first run is cancelled, so you don't join twice.
+  useEffect(() => {
+    if (!shouldJoin) return;
+
+    const timer = setTimeout(() => createPlayer({ sessionId, score: 0 }));
+    return () => clearTimeout(timer);
+  }, [shouldJoin, sessionId, createPlayer]);
+
   if (isLoadingSession) return <Spinner />;
   if (sessionError) return <Error message="Session not found" />;
-  if (isLoadingGame || isCreatingPlayer) return <Spinner />;
+  if (isLoadingGame) return <Spinner />;
   if (gameError) return <Error message="Game not found" />;
 
-  if (!currentPlayer || currentPlayer?.sessionId !== session?.id) {
-    clearPlayer();
-    const playerObj = { sessionId: session?.id, score: 0 };
-    createPlayer(playerObj);
-  }
+  if (!hasJoined)
+    return joinError ? (
+      <Error message="We couldn't add you to the game" />
+    ) : (
+      <Spinner />
+    );
 
   const { status } = session;
 
